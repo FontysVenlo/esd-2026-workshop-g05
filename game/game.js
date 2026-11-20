@@ -17,3 +17,15 @@ document.getElementById("run").addEventListener("click", async () => {
     result.textContent = "Could not reach the API at " + API + "\nIs it running?\n\n" + err;
   }
 });
+
+const lines = [
+  "Hi, I'm Hexa!",
+  "Today you'll learn GraphQL with me.",
+  "Type a query below and press Run.",
+];
+let line = 0;
+
+document.getElementById("next").addEventListener("click", () => {
+  line = (line + 1) % lines.length;
+  document.getElementById("say").textContent = lines[line];
+});
