@@ -1,4 +1,4 @@
-const API = "http://localhost:4000/graphql";
+const API = "/graphql";
 
 const query = document.getElementById("query");
 const result = document.getElementById("result");
