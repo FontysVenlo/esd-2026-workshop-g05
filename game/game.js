@@ -18,14 +18,23 @@ document.getElementById("run").addEventListener("click", async () => {
   }
 });
 
-const lines = [
-  "Hi, I'm Hexa!",
-  "Today you'll learn GraphQL with me.",
-  "Type a query below and press Run.",
-];
-let line = 0;
+const level = levels[0];
+let step = 0;
+
+function show() {
+  const s = level.steps[step];
+  if (s.type === "say") {
+    document.getElementById("say").textContent = s.text;
+  } else if (s.type === "task") {
+    query.value = s.start;
+    document.getElementById("say").textContent = "Your turn!";
+  }
+}
 
 document.getElementById("next").addEventListener("click", () => {
-  line = (line + 1) % lines.length;
-  document.getElementById("say").textContent = lines[line];
+  if (step < level.steps.length - 1) step++;
+  show();
 });
+
+document.querySelector("h1").textContent = level.title;
+show();
