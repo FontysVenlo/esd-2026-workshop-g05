@@ -50,7 +50,16 @@ const typeDefs = `
 
 const resolvers = {
   Query: {
-    playlist: (_: unknown, { id }: { id: string }) => findPlaylist(id),
+    playlist: (_: unknown, { id }: { id: string }) => {
+      const playlist = findPlaylist(id);
+      // a missing playlist is a field error: data.playlist is null and errors says why
+      if (!playlist) {
+        throw new GraphQLError(`Playlist "${id}" not found.`, {
+          extensions: { code: "NOT_FOUND" },
+        });
+      }
+      return playlist;
+    },
     playlists: () => listPlaylists(),
   },
   Mutation: {
