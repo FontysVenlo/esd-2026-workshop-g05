@@ -1,6 +1,6 @@
 FROM nginx:1.27-alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY index.html game.js levels.js /usr/share/nginx/html/
+COPY index.html style.css game.js levels.js /usr/share/nginx/html/
 
 EXPOSE 80

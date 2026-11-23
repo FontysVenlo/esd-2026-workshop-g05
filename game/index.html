@@ -3,12 +3,10 @@
 <head>
   <meta charset="utf-8">
   <title>GraphQL Workshop</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <h1>GraphQL Workshop</h1>
-
-  <p><b>HEXA:</b> <span id="say"></span></p>
-  <button id="next">Next</button>
 
   <p>Write a query:</p>
   <textarea id="query" rows="10" cols="60">{
@@ -21,6 +19,11 @@
 
   <h2>Result</h2>
   <pre id="result"></pre>
+
+  <div id="box">
+    <p><b>HEXA:</b> <span id="say"></span></p>
+    <button id="next">Next</button>
+  </div>
 
   <script src="levels.js"></script>
   <script src="game.js"></script>
