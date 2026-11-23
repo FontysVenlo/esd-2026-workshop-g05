@@ -1,4 +1,4 @@
-// level 1 as a list of steps. "say" works, "task" is not checked yet
+// each level is a list of steps: "say" shows a line, "task" waits until check() is happy
 const levels = [
   {
     title: "Level 1: Your first query",
@@ -6,8 +6,17 @@ const levels = [
       { type: "say", text: "Hi, I'm Hexa!" },
       { type: "say", text: "The home screen shows a playlist card, but right now we load way too much data for it." },
       { type: "say", text: "Let's fix that. Ask only for the name of playlist p1." },
-      { type: "task", start: "{\n  playlist(id: \"p1\") {\n    id\n    name\n    tracks {\n      title\n    }\n  }\n}" },
-      { type: "say", text: "TODO: check the answer" },
+      {
+        type: "task",
+        start: "{\n  playlist(id: \"p1\") {\n    id\n    name\n    tracks {\n      title\n    }\n  }\n}",
+        // only the name of p1, nothing else
+        check: (json) => {
+          const p = json.data && json.data.playlist;
+          return !json.errors && p && p.name === "Evening Coding" && Object.keys(p).length === 1;
+        },
+        wrong: "Not quite. Only the name of p1, nothing else.",
+      },
+      { type: "say", text: "Nice! That's all the card needs. You get exactly the fields you ask for." },
     ],
   },
 ];

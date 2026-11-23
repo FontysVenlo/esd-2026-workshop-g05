@@ -13,6 +13,7 @@ document.getElementById("run").addEventListener("click", async () => {
     });
     const json = await res.json();
     result.textContent = JSON.stringify(json, null, 2);
+    checkTask(json);
   } catch (err) {
     result.textContent = "Could not reach the API at " + API + "\nIs it running?\n\n" + err;
   }
@@ -31,7 +32,20 @@ function show() {
   }
 }
 
+function checkTask(json) {
+  const s = level.steps[step];
+  if (s.type !== "task") return;
+  if (s.check(json)) {
+    step++;
+    show();
+  } else {
+    document.getElementById("say").textContent = s.wrong;
+  }
+}
+
 document.getElementById("next").addEventListener("click", () => {
+  // tasks are solved with Run, not skipped
+  if (level.steps[step].type === "task") return;
   if (step < level.steps.length - 1) step++;
   show();
 });
