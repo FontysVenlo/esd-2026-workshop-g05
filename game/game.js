@@ -20,7 +20,15 @@ document.getElementById("run").addEventListener("click", async () => {
 });
 
 const level = levels[0];
-let step = 0;
+
+// progress survives a reload
+const SAVE_KEY = "graphql-workshop";
+let step = Number(localStorage.getItem(SAVE_KEY + ":step")) || 0;
+if (step >= level.steps.length) step = 0;
+
+function save() {
+  localStorage.setItem(SAVE_KEY + ":step", step);
+}
 
 // hexa types her lines letter by letter
 const say = document.getElementById("say");
@@ -47,6 +55,7 @@ function finishTyping() {
 }
 
 function show() {
+  save();
   const s = level.steps[step];
   if (s.type === "say") {
     type(s.text);
