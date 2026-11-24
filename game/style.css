@@ -21,3 +21,10 @@ textarea {
 #box p {
   margin: 0 0 8px;
 }
+
+/* placeholder until we have real art */
+#hexa {
+  float: left;
+  margin-right: 12px;
+  image-rendering: pixelated;
+}
