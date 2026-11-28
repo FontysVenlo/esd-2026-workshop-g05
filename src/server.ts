@@ -10,6 +10,7 @@ import {
 import { handleRest } from "./rest.ts";
 import { GraphQLError } from "graphql";
 import { RenameError, renamePlaylist } from "./service.ts";
+import { handleAnalyze } from "./analyze.ts";
 
 const MIN_LIMIT = 1;
 const MAX_LIMIT = 50;
@@ -95,11 +96,13 @@ const resolvers = {
   },
 };
 
-const yoga = createYoga({ schema: createSchema({ typeDefs, resolvers }) });
+const schema = createSchema({ typeDefs, resolvers });
+const yoga = createYoga({ schema });
 
 const port = Number(process.env.PORT ?? 4000);
 
 createServer((req, res) => {
+  if (handleAnalyze(req, res, schema)) return;
   if (!handleRest(req, res)) return yoga(req, res);
 }).listen(port, () => {
   console.log(`Server läuft auf http://localhost:${port}/graphql`);

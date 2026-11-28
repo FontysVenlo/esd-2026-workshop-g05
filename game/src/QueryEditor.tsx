@@ -5,10 +5,11 @@ type Props = {
   value: string;
   onChange: (value: string) => void;
   onRun: () => void;
+  badLines?: number[];
 };
 
 // the textarea is see-through and sits on top of a colored copy of the text
-export default function QueryEditor({ value, onChange, onRun }: Props) {
+export default function QueryEditor({ value, onChange, onRun, badLines = [] }: Props) {
   const colors = useRef<HTMLPreElement>(null);
 
   function onScroll(e: React.UIEvent<HTMLTextAreaElement>) {
@@ -41,7 +42,7 @@ export default function QueryEditor({ value, onChange, onRun }: Props) {
     <div className="query-editor">
       <pre ref={colors} className="query-colors" aria-hidden="true">
         {value.split("\n").map((line, n) => (
-          <div key={n}>
+          <div key={n} className={badLines.includes(n + 1) ? "bad" : undefined}>
             {colorLine(line).map((piece, i) => (
               <span key={i} className={"c-" + piece.kind}>
                 {piece.text}

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { levels, type Result } from "./levels";
 import { useTyping } from "./useTyping";
 import QueryEditor from "./QueryEditor";
+import { useProblems } from "./useProblems";
 
 const level = levels[0];
 const STEP_KEY = "graphql-workshop:step";
@@ -18,6 +19,7 @@ export default function App() {
   const [output, setOutput] = useState("");
   const typing = useTyping(hexaSays);
   const current = level.steps[step];
+  const problems = useProblems(query);
 
   // progress survives a reload
   useEffect(() => {
@@ -62,7 +64,21 @@ export default function App() {
       <h1>{level.title}</h1>
 
       <p>Write a query:</p>
-      <QueryEditor value={query} onChange={setQuery} onRun={onRun} />
+      <QueryEditor
+        value={query}
+        onChange={setQuery}
+        onRun={onRun}
+        badLines={problems?.flatMap((p) => (p.line ? [p.line] : [])) ?? []}
+      />
+      <ul className="problems">
+        {problems?.length === 0 && <li className="ok">Looks good</li>}
+        {problems?.map((p, i) => (
+          <li key={i}>
+            {p.kind === "syntax" ? "Syntax" : "Schema"}
+            {p.line ? `, line ${p.line}` : ""}: {p.message}
+          </li>
+        ))}
+      </ul>
       <p>
         <button onClick={onRun}>Run</button> <small>(Ctrl + Enter)</small>
       </p>

@@ -7,6 +7,7 @@ export default defineConfig({
     // the api runs on 4000 (npm start in the repo root)
     proxy: {
       "/graphql": "http://localhost:4000",
+      "/game/analyze": "http://localhost:4000",
     },
   },
 });

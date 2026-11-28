@@ -80,3 +80,18 @@ textarea {
 .c-number { color: #1d4fb8; }
 .c-comment { color: #999; font-style: italic; }
 .c-punct { color: #777; }
+
+.query-colors .bad {
+  background: #ffe0e0;
+}
+
+.problems {
+  margin: 6px 0;
+  padding-left: 18px;
+  color: #b00020;
+  font-size: 14px;
+}
+
+.problems .ok {
+  color: #2c7a2c;
+}
