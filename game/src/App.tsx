@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { levels, type Result } from "./levels";
 import { useTyping } from "./useTyping";
+import QueryEditor from "./QueryEditor";
 
 const level = levels[0];
 const STEP_KEY = "graphql-workshop:step";
@@ -61,9 +62,10 @@ export default function App() {
       <h1>{level.title}</h1>
 
       <p>Write a query:</p>
-      <textarea rows={10} cols={60} value={query} onChange={(e) => setQuery(e.target.value)} />
-      <br />
-      <button onClick={onRun}>Run</button>
+      <QueryEditor value={query} onChange={setQuery} onRun={onRun} />
+      <p>
+        <button onClick={onRun}>Run</button> <small>(Ctrl + Enter)</small>
+      </p>
 
       <h2>Result</h2>
       <pre>{output}</pre>

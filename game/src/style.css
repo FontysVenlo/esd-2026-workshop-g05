@@ -28,3 +28,55 @@ textarea {
   margin-right: 12px;
   image-rendering: pixelated;
 }
+
+/* query editor */
+.query-editor {
+  position: relative;
+  width: 560px;
+  height: 200px;
+  border: 1px solid #888;
+  background: #fafafa;
+}
+
+.query-colors,
+.query-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  font: 14px/20px monospace;
+  white-space: pre;
+  overflow: auto;
+}
+
+.query-colors {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.query-colors div {
+  height: 20px;
+}
+
+.query-input {
+  resize: none;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: #000;
+}
+
+.c-keyword { color: #b3006e; font-weight: bold; }
+.c-field { color: #222; }
+.c-argument { color: #c25e00; }
+.c-type { color: #00737a; }
+.c-variable { color: #7a3cc4; }
+.c-string { color: #2c7a2c; }
+.c-number { color: #1d4fb8; }
+.c-comment { color: #999; font-style: italic; }
+.c-punct { color: #777; }
