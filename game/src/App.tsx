@@ -15,11 +15,18 @@ function savedStep() {
 export default function App() {
   const [step, setStep] = useState(savedStep);
   const [hexaSays, setHexaSays] = useState("");
+  const [source, setSource] = useState<string | undefined>();
   const [query, setQuery] = useState("{\n  playlists {\n    name\n  }\n}");
   const [output, setOutput] = useState("");
   const [answered, setAnswered] = useState(false);
   const [hintsUsed, setHintsUsed] = useState(0);
   const typing = useTyping(hexaSays);
+
+  // hexa's line plus the page it comes from (if it explains something)
+  function say(text: string, from?: string) {
+    setHexaSays(text);
+    setSource(from);
+  }
   const current = level.steps[step];
   const problems = useProblems(query);
 
@@ -29,12 +36,12 @@ export default function App() {
     setAnswered(false);
     setHintsUsed(0);
     if (current.type === "say") {
-      setHexaSays(current.text);
+      say(current.text, current.source);
     } else if (current.type === "question") {
-      setHexaSays(current.ask);
+      say(current.ask);
     } else {
       setQuery(current.start);
-      setHexaSays("Your turn!");
+      say("Your turn!");
     }
   }, [step]);
 
@@ -48,16 +55,16 @@ export default function App() {
   function onChoose(choice: number) {
     if (current.type !== "question") return;
     if (answered) return;
-    if (choice !== current.answer) return setHexaSays(current.wrong);
+    if (choice !== current.answer) return say(current.wrong);
     setAnswered(true);
-    setHexaSays(current.right);
+    say(current.right, current.source);
   }
 
   function onHint() {
     if (current.type !== "task" || hintsUsed >= current.hints.length) return;
     const hint = current.hints[hintsUsed];
     setHintsUsed(hintsUsed + 1);
-    setHexaSays(hint.say);
+    say(hint.say, hint.source);
     if (hint.code) setQuery(hint.code);
   }
 
@@ -79,7 +86,7 @@ export default function App() {
 
     if (current.type !== "task") return;
     if (current.check(result)) setStep(step + 1);
-    else setHexaSays(current.wrong);
+    else say(current.wrong);
   }
 
   return (
@@ -128,6 +135,14 @@ export default function App() {
         <p>
           <b>HEXA:</b> {typing.shown}
         </p>
+        {source && typing.done && (
+          <p className="source">
+            Source:{" "}
+            <a href={source} target="_blank" rel="noreferrer">
+              {source.replace("https://", "")}
+            </a>
+          </p>
+        )}
         <button onClick={onNext}>Next</button>{" "}
         {current.type === "task" && (
           <button onClick={onHint} disabled={hintsUsed >= current.hints.length}>

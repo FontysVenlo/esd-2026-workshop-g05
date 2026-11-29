@@ -8,11 +8,13 @@ export type Result = {
 
 // hints go from a small nudge to the full solution, one per click on "Ask Hexa".
 // "code" replaces what's in the editor (a fill-in template or the solution)
-export type Hint = { say: string; code?: string };
+export type Hint = { say: string; code?: string; source?: string };
+
+// every line that explains GraphQL names its source on graphql.org
 
 export type Step =
-  | { type: "say"; text: string }
-  | { type: "question"; ask: string; code?: string; choices: string[]; answer: number; wrong: string; right: string }
+  | { type: "say"; text: string; source?: string }
+  | { type: "question"; ask: string; code?: string; choices: string[]; answer: number; wrong: string; right: string; source: string }
   | { type: "task"; start: string; check: (result: Result) => boolean; wrong: string; hints: Hint[] };
 
 export type Level = {
@@ -39,7 +41,11 @@ export const levels: Level[] = [
     title: "Level 1: Schema and your first query",
     steps: [
       { type: "say", text: "Hi, I'm Hexa!" },
-      { type: "say", text: "First let's read the schema. It says what you can ask for." },
+      {
+        type: "say",
+        text: "First let's read the schema. It says what you can ask for.",
+        source: "https://graphql.org/learn/schema/",
+      },
       {
         type: "question",
         ask: "Can Track.artist be null?",
@@ -48,6 +54,7 @@ export const levels: Level[] = [
         answer: 0,
         wrong: "Look again: is there a ! after Artist?",
         right: "Yes! No ! after Artist, so a track can come back without an artist.",
+        source: "https://graphql.org/learn/schema/",
       },
       {
         type: "question",
@@ -61,6 +68,7 @@ export const levels: Level[] = [
         answer: 1,
         wrong: "Not quite. Each ! belongs to the thing right before it.",
         right: "Right! The outer ! is for the list, the inner ! for every track in it.",
+        source: "https://graphql.org/learn/schema/",
       },
       { type: "say", text: "The home screen shows a playlist card, but right now we load way too much data for it." },
       { type: "say", text: "Let's fix that. Ask only for the name of playlist p1." },
@@ -74,7 +82,7 @@ export const levels: Level[] = [
         },
         wrong: "Not quite. Only the name of p1, nothing else.",
         hints: [
-          { say: "Remember? In GraphQL you get exactly the fields you write down." },
+          { say: "Remember? In GraphQL you get exactly the fields you write down.", source: "https://graphql.org/learn/queries/" },
           { say: "You need playlist(id: ...) and inside it only name." },
           { say: "Fill in the blank and run it.", code: '{\n  playlist(id: "p1") {\n    ___\n  }\n}' },
           {
@@ -83,7 +91,11 @@ export const levels: Level[] = [
           },
         ],
       },
-      { type: "say", text: "Nice! That's all the card needs. You get exactly the fields you ask for." },
+      {
+        type: "say",
+        text: "Nice! That's all the card needs. You get exactly the fields you ask for.",
+        source: "https://graphql.org/learn/queries/",
+      },
     ],
   },
 ];
