@@ -95,3 +95,19 @@ textarea {
 .problems .ok {
   color: #2c7a2c;
 }
+
+.question {
+  margin-bottom: 16px;
+}
+
+.question button {
+  display: block;
+  margin: 4px 0;
+}
+
+.schema {
+  padding: 8px;
+  background: #f3f3f3;
+  border: 1px solid #ccc;
+  width: fit-content;
+}

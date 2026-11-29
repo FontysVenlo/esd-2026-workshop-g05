@@ -17,6 +17,7 @@ export default function App() {
   const [hexaSays, setHexaSays] = useState("");
   const [query, setQuery] = useState("{\n  playlists {\n    name\n  }\n}");
   const [output, setOutput] = useState("");
+  const [answered, setAnswered] = useState(false);
   const typing = useTyping(hexaSays);
   const current = level.steps[step];
   const problems = useProblems(query);
@@ -24,8 +25,11 @@ export default function App() {
   // progress survives a reload
   useEffect(() => {
     localStorage.setItem(STEP_KEY, String(step));
+    setAnswered(false);
     if (current.type === "say") {
       setHexaSays(current.text);
+    } else if (current.type === "question") {
+      setHexaSays(current.ask);
     } else {
       setQuery(current.start);
       setHexaSays("Your turn!");
@@ -34,8 +38,17 @@ export default function App() {
 
   function onNext() {
     if (!typing.done) return typing.skip(); // first click finishes the line
-    if (current.type === "task") return; // tasks are solved with Run
+    // questions and tasks need an answer first
+    if (current.type === "task" || (current.type === "question" && !answered)) return;
     if (step < level.steps.length - 1) setStep(step + 1);
+  }
+
+  function onChoose(choice: number) {
+    if (current.type !== "question") return;
+    if (answered) return;
+    if (choice !== current.answer) return setHexaSays(current.wrong);
+    setAnswered(true);
+    setHexaSays(current.right);
   }
 
   async function onRun() {
@@ -62,6 +75,20 @@ export default function App() {
   return (
     <>
       <h1>{level.title}</h1>
+
+      {current.type === "question" && (
+        <div className="question">
+          <p>
+            <b>{current.ask}</b>
+          </p>
+          {current.code && <pre className="schema">{current.code}</pre>}
+          {current.choices.map((choice, i) => (
+            <button key={i} onClick={() => onChoose(i)}>
+              {choice}
+            </button>
+          ))}
+        </div>
+      )}
 
       <p>Write a query:</p>
       <QueryEditor
