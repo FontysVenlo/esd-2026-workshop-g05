@@ -18,6 +18,7 @@ export default function App() {
   const [query, setQuery] = useState("{\n  playlists {\n    name\n  }\n}");
   const [output, setOutput] = useState("");
   const [answered, setAnswered] = useState(false);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const typing = useTyping(hexaSays);
   const current = level.steps[step];
   const problems = useProblems(query);
@@ -26,6 +27,7 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(STEP_KEY, String(step));
     setAnswered(false);
+    setHintsUsed(0);
     if (current.type === "say") {
       setHexaSays(current.text);
     } else if (current.type === "question") {
@@ -49,6 +51,14 @@ export default function App() {
     if (choice !== current.answer) return setHexaSays(current.wrong);
     setAnswered(true);
     setHexaSays(current.right);
+  }
+
+  function onHint() {
+    if (current.type !== "task" || hintsUsed >= current.hints.length) return;
+    const hint = current.hints[hintsUsed];
+    setHintsUsed(hintsUsed + 1);
+    setHexaSays(hint.say);
+    if (hint.code) setQuery(hint.code);
   }
 
   async function onRun() {
@@ -118,7 +128,12 @@ export default function App() {
         <p>
           <b>HEXA:</b> {typing.shown}
         </p>
-        <button onClick={onNext}>Next</button>
+        <button onClick={onNext}>Next</button>{" "}
+        {current.type === "task" && (
+          <button onClick={onHint} disabled={hintsUsed >= current.hints.length}>
+            Ask Hexa ({hintsUsed}/{current.hints.length})
+          </button>
+        )}
       </div>
     </>
   );

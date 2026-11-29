@@ -6,10 +6,14 @@ export type Result = {
   errors?: { message: string }[];
 };
 
+// hints go from a small nudge to the full solution, one per click on "Ask Hexa".
+// "code" replaces what's in the editor (a fill-in template or the solution)
+export type Hint = { say: string; code?: string };
+
 export type Step =
   | { type: "say"; text: string }
   | { type: "question"; ask: string; code?: string; choices: string[]; answer: number; wrong: string; right: string }
-  | { type: "task"; start: string; check: (result: Result) => boolean; wrong: string };
+  | { type: "task"; start: string; check: (result: Result) => boolean; wrong: string; hints: Hint[] };
 
 export type Level = {
   title: string;
@@ -69,6 +73,15 @@ export const levels: Level[] = [
           return !result.errors && playlist?.name === "Evening Coding" && Object.keys(playlist).length === 1;
         },
         wrong: "Not quite. Only the name of p1, nothing else.",
+        hints: [
+          { say: "Remember? In GraphQL you get exactly the fields you write down." },
+          { say: "You need playlist(id: ...) and inside it only name." },
+          { say: "Fill in the blank and run it.", code: '{\n  playlist(id: "p1") {\n    ___\n  }\n}' },
+          {
+            say: "Here's the solution: playlist finds the playlist, name is the only field we want. Now run it!",
+            code: '{\n  playlist(id: "p1") {\n    name\n  }\n}',
+          },
+        ],
       },
       { type: "say", text: "Nice! That's all the card needs. You get exactly the fields you ask for." },
     ],
