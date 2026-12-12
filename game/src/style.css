@@ -129,3 +129,8 @@ textarea {
   border-color: #c00;
   background: #ffe0e0;
 }
+
+.variables {
+  display: block;
+  font: 14px/20px monospace;
+}

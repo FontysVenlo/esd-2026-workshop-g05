@@ -18,12 +18,31 @@ export type Hint = { say: string; code?: string; source?: string };
 
 export type Step =
   | { type: "say"; text: string; source?: string }
-  | { type: "question"; ask: string; code?: string; choices: string[]; answer: number; wrong: string; right: string; source: string }
-  | { type: "task"; start: string; check: (result: Result) => boolean; wrong: string; hints: Hint[] }
+  | {
+      type: "question";
+      ask: string;
+      code?: string;
+      choices: string[];
+      answer: number;
+      wrong: string;
+      right: string;
+      source: string;
+      // after the right answer, run this so you see the real response
+      show?: { query: string; variables: string };
+    }
+  | {
+      type: "task";
+      start: string;
+      startVariables?: string;
+      check: (result: Result, query: string) => boolean;
+      wrong: string;
+      hints: Hint[];
+    }
   | { type: "lookups"; query: string; text: string; source: string };
 
 export type Level = {
   title: string;
+  variables?: boolean; // show the variables box
   steps: Step[];
 };
 
@@ -167,6 +186,70 @@ export const levels: Level[] = [
         type: "say",
         text: "The fix is batching: collect all the artist ids first, then load them in one go.",
         source: "https://graphql.org/learn/performance/",
+      },
+    ],
+  },
+  {
+    title: "Level 3: Arguments and variables",
+    variables: true,
+    steps: [
+      { type: "say", text: "The app must show any playlist, not just p1." },
+      {
+        type: "say",
+        text: "Don't glue values into the query. Use variables: $id in the query, the value goes in the variables box.",
+        source: "https://graphql.org/learn/queries/",
+      },
+      { type: "say", text: 'Turn "p1" and 10 into $id and $limit. The values are already in the variables box.' },
+      {
+        type: "task",
+        start: 'query PlaylistDetails {\n  playlist(id: "p1") {\n    name\n    tracks(limit: 10) {\n      title\n    }\n  }\n}',
+        startVariables: '{\n  "id": "p2",\n  "limit": 1\n}',
+        check: (result, query) => {
+          const playlist = result.data?.playlist;
+          return (
+            !result.errors &&
+            query.includes("$id") &&
+            query.includes("$limit") &&
+            playlist?.name === "Morning Walk" &&
+            playlist.tracks?.length === 1
+          );
+        },
+        wrong: "Not yet. Use $id and $limit in the query, so the values come from the variables box.",
+        hints: [
+          { say: "Variables need two things: you declare them, and you use them.", source: "https://graphql.org/learn/queries/" },
+          { say: "Declare them after the name: PlaylistDetails($id: ID!, $limit: Int!). Use them: id: $id and limit: $limit." },
+          {
+            say: "Fill in the blanks.",
+            code: "query PlaylistDetails($id: ID!, $limit: Int!) {\n  playlist(id: ___) {\n    name\n    tracks(limit: ___) {\n      title\n    }\n  }\n}",
+          },
+          {
+            say: "Here's the solution. The query stays the same, only the variables change. Now run it!",
+            code: "query PlaylistDetails($id: ID!, $limit: Int!) {\n  playlist(id: $id) {\n    name\n    tracks(limit: $limit) {\n      title\n    }\n  }\n}",
+          },
+        ],
+      },
+      { type: "say", text: "Same query, any playlist. Only the variables change.", source: "https://graphql.org/learn/queries/" },
+      {
+        type: "question",
+        ask: 'What comes back for { "id": "does-not-exist" }?',
+        choices: [
+          "Only errors, no data",
+          "data with playlist: null, plus an entry in errors",
+          "An empty playlist",
+        ],
+        answer: 1,
+        wrong: "Not quite. The request itself is fine, only one field fails.",
+        right: "Right! playlist is null and errors says why. Look at the result below.",
+        source: "https://graphql.org/learn/response/",
+        show: {
+          query: "query PlaylistDetails($id: ID!, $limit: Int!) {\n  playlist(id: $id) {\n    name\n    tracks(limit: $limit) {\n      title\n    }\n  }\n}",
+          variables: '{\n  "id": "does-not-exist",\n  "limit": 1\n}',
+        },
+      },
+      {
+        type: "say",
+        text: "When a field fails, you still get data for everything else, plus errors that explain what went wrong.",
+        source: "https://graphql.org/learn/response/",
       },
     ],
   },

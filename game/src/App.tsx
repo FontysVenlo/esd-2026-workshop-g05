@@ -25,6 +25,7 @@ export default function App() {
   const [hexaSays, setHexaSays] = useState("");
   const [source, setSource] = useState<string | undefined>();
   const [query, setQuery] = useState("{\n  playlists {\n    name\n  }\n}");
+  const [variables, setVariables] = useState("{}");
   const [output, setOutput] = useState("");
   const [answered, setAnswered] = useState(false);
   const [hintsUsed, setHintsUsed] = useState(0);
@@ -52,6 +53,7 @@ export default function App() {
       say(current.text, current.source);
     } else {
       setQuery(current.start);
+      setVariables(current.startVariables ?? "{}");
       say("Your turn!");
     }
   }, [levelNo, step]);
@@ -78,6 +80,11 @@ export default function App() {
     if (choice !== current.answer) return say(current.wrong);
     setAnswered(true);
     say(current.right, current.source);
+    if (current.show) {
+      setQuery(current.show.query);
+      setVariables(current.show.variables);
+      send(current.show.query, current.show.variables);
+    }
   }
 
   function onHint() {
@@ -88,24 +95,35 @@ export default function App() {
     if (hint.code) setQuery(hint.code);
   }
 
-  async function onRun() {
+  // runs a query and shows the response, returns it for the checks
+  async function send(text: string, vars: string): Promise<Result | null> {
+    let parsed;
+    try {
+      parsed = vars.trim() ? JSON.parse(vars) : {};
+    } catch (err) {
+      setOutput("The variables are not valid JSON:\n" + err);
+      return null;
+    }
     setOutput("Loading...");
-    let result: Result;
     try {
       const res = await fetch("/graphql", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query }),
+        body: JSON.stringify({ query: text, variables: parsed }),
       });
-      result = await res.json();
+      const result: Result = await res.json();
+      setOutput(JSON.stringify(result, null, 2));
+      return result;
     } catch (err) {
       setOutput("Could not reach the API. Is it running?\n\n" + err);
-      return;
+      return null;
     }
-    setOutput(JSON.stringify(result, null, 2));
+  }
 
-    if (current.type !== "task") return;
-    if (current.check(result)) advance();
+  async function onRun() {
+    const result = await send(query, variables);
+    if (!result || current.type !== "task") return;
+    if (current.check(result, query)) advance();
     else say(current.wrong);
   }
 
@@ -145,6 +163,20 @@ export default function App() {
           </li>
         ))}
       </ul>
+      {level.variables && (
+        <>
+          <p>Variables (JSON):</p>
+          <textarea
+            className="variables"
+            aria-label="Variables"
+            rows={4}
+            cols={40}
+            spellCheck={false}
+            value={variables}
+            onChange={(e) => setVariables(e.target.value)}
+          />
+        </>
+      )}
       <p>
         <button onClick={onRun}>Run</button> <small>(Ctrl + Enter)</small>
       </p>
