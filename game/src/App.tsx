@@ -3,17 +3,25 @@ import { levels, type Result } from "./levels";
 import { useTyping } from "./useTyping";
 import QueryEditor from "./QueryEditor";
 import { useProblems } from "./useProblems";
+import Lookups from "./Lookups";
 
-const level = levels[0];
+const LEVEL_KEY = "graphql-workshop:level";
 const STEP_KEY = "graphql-workshop:step";
 
-function savedStep() {
+function savedLevel() {
+  const level = Number(localStorage.getItem(LEVEL_KEY));
+  return level > 0 && level < levels.length ? level : 0;
+}
+
+function savedStep(level: number) {
   const step = Number(localStorage.getItem(STEP_KEY));
-  return step > 0 && step < level.steps.length ? step : 0;
+  return step > 0 && step < levels[level].steps.length ? step : 0;
 }
 
 export default function App() {
-  const [step, setStep] = useState(savedStep);
+  const [levelNo, setLevelNo] = useState(savedLevel);
+  const [step, setStep] = useState(() => savedStep(levelNo));
+  const level = levels[levelNo];
   const [hexaSays, setHexaSays] = useState("");
   const [source, setSource] = useState<string | undefined>();
   const [query, setQuery] = useState("{\n  playlists {\n    name\n  }\n}");
@@ -32,6 +40,7 @@ export default function App() {
 
   // progress survives a reload
   useEffect(() => {
+    localStorage.setItem(LEVEL_KEY, String(levelNo));
     localStorage.setItem(STEP_KEY, String(step));
     setAnswered(false);
     setHintsUsed(0);
@@ -39,17 +48,28 @@ export default function App() {
       say(current.text, current.source);
     } else if (current.type === "question") {
       say(current.ask);
+    } else if (current.type === "lookups") {
+      say(current.text, current.source);
     } else {
       setQuery(current.start);
       say("Your turn!");
     }
-  }, [step]);
+  }, [levelNo, step]);
+
+  // next step, or the first step of the next level
+  function advance() {
+    if (step < level.steps.length - 1) return setStep(step + 1);
+    if (levelNo < levels.length - 1) {
+      setLevelNo(levelNo + 1);
+      setStep(0);
+    }
+  }
 
   function onNext() {
     if (!typing.done) return typing.skip(); // first click finishes the line
     // questions and tasks need an answer first
     if (current.type === "task" || (current.type === "question" && !answered)) return;
-    if (step < level.steps.length - 1) setStep(step + 1);
+    advance();
   }
 
   function onChoose(choice: number) {
@@ -85,7 +105,7 @@ export default function App() {
     setOutput(JSON.stringify(result, null, 2));
 
     if (current.type !== "task") return;
-    if (current.check(result)) setStep(step + 1);
+    if (current.check(result)) advance();
     else say(current.wrong);
   }
 
@@ -106,6 +126,8 @@ export default function App() {
           ))}
         </div>
       )}
+
+      {current.type === "lookups" && <Lookups query={current.query} />}
 
       <p>Write a query:</p>
       <QueryEditor

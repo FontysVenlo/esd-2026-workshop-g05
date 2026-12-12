@@ -116,3 +116,16 @@ textarea {
   font-size: 12px;
   color: #666;
 }
+
+.lookups li {
+  display: inline-block;
+  margin: 0 6px 6px 0;
+  padding: 4px 8px;
+  border: 1px solid #999;
+  background: #f3f3f3;
+}
+
+.lookups li.again {
+  border-color: #c00;
+  background: #ffe0e0;
+}

@@ -11,6 +11,7 @@ import { handleRest } from "./rest.ts";
 import { GraphQLError } from "graphql";
 import { RenameError, renamePlaylist } from "./service.ts";
 import { handleAnalyze } from "./analyze.ts";
+import { logLookup, tracePlugin, withTrace } from "./trace.ts";
 
 const MIN_LIMIT = 1;
 const MAX_LIMIT = 50;
@@ -52,6 +53,7 @@ const typeDefs = `
 const resolvers = {
   Query: {
     playlist: (_: unknown, { id }: { id: string }) => {
+      logLookup("playlist", id);
       const playlist = findPlaylist(id);
       // a missing playlist is a field error: data.playlist is null and errors says why
       if (!playlist) {
@@ -61,7 +63,10 @@ const resolvers = {
       }
       return playlist;
     },
-    playlists: () => listPlaylists(),
+    playlists: () => {
+      logLookup("playlists");
+      return listPlaylists();
+    },
   },
   Mutation: {
     renamePlaylist: (
@@ -88,22 +93,28 @@ const resolvers = {
           { extensions: { code: "BAD_USER_INPUT" } },
         );
       }
+      logLookup("tracks", playlist.id);
       return getPlaylistTracks(playlist).slice(0, limit);
     },
   },
   Track: {
-    artist: (track: Track) => getTrackArtist(track),
+    artist: (track: Track) => {
+      logLookup("artist", track.id);
+      return getTrackArtist(track);
+    },
   },
 };
 
 const schema = createSchema({ typeDefs, resolvers });
-const yoga = createYoga({ schema });
+const yoga = createYoga({ schema, plugins: [tracePlugin] });
 
 const port = Number(process.env.PORT ?? 4000);
 
 createServer((req, res) => {
   if (handleAnalyze(req, res, schema)) return;
-  if (!handleRest(req, res)) return yoga(req, res);
+  if (!handleRest(req, res)) {
+    withTrace(req.headers["x-game-trace"] !== undefined, () => yoga(req, res));
+  }
 }).listen(port, () => {
   console.log(`Server läuft auf http://localhost:${port}/graphql`);
 });
