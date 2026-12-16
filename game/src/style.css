@@ -134,3 +134,18 @@ textarea {
   display: block;
   font: 14px/20px monospace;
 }
+
+.checkpoint {
+  margin-top: 80px;
+  text-align: center;
+}
+
+.checkpoint img {
+  image-rendering: pixelated;
+}
+
+.checkpoint input {
+  font-size: 20px;
+  padding: 4px 8px;
+  text-transform: uppercase;
+}

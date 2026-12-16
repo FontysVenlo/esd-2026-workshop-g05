@@ -4,9 +4,11 @@ import { useTyping } from "./useTyping";
 import QueryEditor from "./QueryEditor";
 import { useProblems } from "./useProblems";
 import Lookups from "./Lookups";
+import Checkpoint from "./Checkpoint";
 
 const LEVEL_KEY = "graphql-workshop:level";
 const STEP_KEY = "graphql-workshop:step";
+const DONE_KEY = "graphql-workshop:level-done";
 
 function savedLevel() {
   const level = Number(localStorage.getItem(LEVEL_KEY));
@@ -19,9 +21,11 @@ function savedStep(level: number) {
 }
 
 export default function App() {
-  const [levelNo, setLevelNo] = useState(savedLevel);
+  const [levelNo] = useState(savedLevel);
   const [step, setStep] = useState(() => savedStep(levelNo));
   const level = levels[levelNo];
+  // level finished, waiting at the checkpoint
+  const [levelDone, setLevelDone] = useState(() => localStorage.getItem(DONE_KEY) === "1");
   const [hexaSays, setHexaSays] = useState("");
   const [source, setSource] = useState<string | undefined>();
   const [query, setQuery] = useState("{\n  playlists {\n    name\n  }\n}");
@@ -61,10 +65,8 @@ export default function App() {
   // next step, or the first step of the next level
   function advance() {
     if (step < level.steps.length - 1) return setStep(step + 1);
-    if (levelNo < levels.length - 1) {
-      setLevelNo(levelNo + 1);
-      setStep(0);
-    }
+    localStorage.setItem(DONE_KEY, "1");
+    setLevelDone(true);
   }
 
   function onNext() {
@@ -126,6 +128,8 @@ export default function App() {
     if (current.check(result, query)) advance();
     else say(current.wrong);
   }
+
+  if (levelDone) return <Checkpoint nextLevel={levelNo + 2} />;
 
   return (
     <>
