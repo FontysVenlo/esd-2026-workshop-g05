@@ -67,6 +67,10 @@ export const levels: Level[] = [
       { type: "say", text: "Hi, I'm Hexa!" },
       {
         type: "say",
+        text: "One rule: codewords only come from our slides. Digging them out of the repo, or asking an AI to do it, is against the rules.",
+      },
+      {
+        type: "say",
         text: "First let's read the schema. It says what you can ask for.",
         source: "https://graphql.org/learn/schema/",
       },

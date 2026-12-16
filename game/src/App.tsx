@@ -21,7 +21,7 @@ function savedStep(level: number) {
 }
 
 export default function App() {
-  const [levelNo] = useState(savedLevel);
+  const [levelNo, setLevelNo] = useState(savedLevel);
   const [step, setStep] = useState(() => savedStep(levelNo));
   const level = levels[levelNo];
   // level finished, waiting at the checkpoint
@@ -129,7 +129,16 @@ export default function App() {
     else say(current.wrong);
   }
 
-  if (levelDone) return <Checkpoint nextLevel={levelNo + 2} />;
+  function onUnlock() {
+    localStorage.removeItem(DONE_KEY);
+    setLevelDone(false);
+    setLevelNo(levelNo + 1);
+    setStep(0);
+  }
+
+  if (levelDone) {
+    return <Checkpoint nextLevel={levelNo + 2} hasNext={levelNo < levels.length - 1} onUnlock={onUnlock} />;
+  }
 
   return (
     <>

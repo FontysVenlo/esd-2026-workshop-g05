@@ -1,12 +1,27 @@
 import { useState } from "react";
+import { opensLevel } from "./checkpoints";
 
 // end of a level: everyone looks at the slides, the next level needs the codeword from there
-export default function Checkpoint({ nextLevel }: { nextLevel: number }) {
-  const [codeword, setCodeword] = useState("");
+type Props = { nextLevel: number; hasNext: boolean; onUnlock: () => void };
 
-  function onUnlock(e: React.FormEvent) {
+export default function Checkpoint({ nextLevel, hasNext, onUnlock }: Props) {
+  const [codeword, setCodeword] = useState("");
+  const [wrong, setWrong] = useState(false);
+
+  function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    // TODO: check the codeword
+    if (opensLevel(nextLevel, codeword)) return onUnlock();
+    setWrong(true);
+  }
+
+  if (!hasNext) {
+    return (
+      <div className="checkpoint">
+        <img src="/hexa.png" alt="Hexa" width={128} height={128} />
+        <h1>Well done!</h1>
+        <p>That was the last level for now.</p>
+      </div>
+    );
   }
 
   return (
@@ -14,16 +29,20 @@ export default function Checkpoint({ nextLevel }: { nextLevel: number }) {
       <img src="/hexa.png" alt="Hexa" width={128} height={128} />
       <h1>Eyes up front!</h1>
       <p>Level {nextLevel} opens with the codeword from our slides.</p>
-      <form onSubmit={onUnlock}>
+      <form onSubmit={onSubmit}>
         <input
           aria-label="Codeword"
           value={codeword}
-          onChange={(e) => setCodeword(e.target.value)}
+          onChange={(e) => {
+            setCodeword(e.target.value);
+            setWrong(false);
+          }}
           autoComplete="off"
           spellCheck={false}
         />{" "}
         <button>Unlock</button>
       </form>
+      {wrong && <p className="wrong">That's not it. Check the slide again.</p>}
     </div>
   );
 }

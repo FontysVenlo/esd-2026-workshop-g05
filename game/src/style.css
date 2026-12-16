@@ -149,3 +149,7 @@ textarea {
   padding: 4px 8px;
   text-transform: uppercase;
 }
+
+.checkpoint .wrong {
+  color: #b00020;
+}
