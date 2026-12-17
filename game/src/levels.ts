@@ -32,6 +32,7 @@ export type Step =
     }
   | {
       type: "task";
+      ask: string; // what to do, hexa says it when the task starts
       start: string;
       startVariables?: string;
       check: (result: Result, query: string) => boolean;
@@ -98,10 +99,9 @@ export const levels: Level[] = [
         right: "Right! The outer ! is for the list, the inner ! for every track in it.",
         source: "https://graphql.org/learn/schema/",
       },
-      { type: "say", text: "The home screen shows a playlist card, but right now we load way too much data for it." },
-      { type: "say", text: "Let's fix that. Ask only for the name of playlist p1." },
       {
         type: "task",
+        ask: "The playlist card on the home screen loads way too much. Ask only for the name of playlist p1.",
         start: '{\n  playlist(id: "p1") {\n    id\n    name\n    tracks {\n      title\n    }\n  }\n}',
         // only the name of p1, nothing else
         check: (result) => {
@@ -129,15 +129,14 @@ export const levels: Level[] = [
   {
     title: "Level 2: Nesting, resolvers and N+1",
     steps: [
-      { type: "say", text: "The detail screen needs playlists, their tracks and the artists. That used to take lots of requests." },
       {
         type: "say",
         text: "In GraphQL you can go deeper: put the fields of an object inside its { } and you get it all in one request.",
         source: "https://graphql.org/learn/queries/",
       },
-      { type: "say", text: "For all playlists, get the name, the track titles and the artist name. One request!" },
       {
         type: "task",
+        ask: "For all playlists, get the name, the track titles and the artist name. One request!",
         start: '{\n  playlist(id: "p1") {\n    name\n  }\n}',
         check: (result) => {
           const playlists = result.data?.playlists;
@@ -197,15 +196,14 @@ export const levels: Level[] = [
     title: "Level 3: Arguments and variables",
     variables: true,
     steps: [
-      { type: "say", text: "The app must show any playlist, not just p1." },
       {
         type: "say",
         text: "Don't glue values into the query. Use variables: $id in the query, the value goes in the variables box.",
         source: "https://graphql.org/learn/queries/",
       },
-      { type: "say", text: 'Turn "p1" and 10 into $id and $limit. The values are already in the variables box.' },
       {
         type: "task",
+        ask: 'Turn "p1" and 10 into $id and $limit. The values are already in the variables box.',
         start: 'query PlaylistDetails {\n  playlist(id: "p1") {\n    name\n    tracks(limit: 10) {\n      title\n    }\n  }\n}',
         startVariables: '{\n  "id": "p2",\n  "limit": 1\n}',
         check: (result, query) => {

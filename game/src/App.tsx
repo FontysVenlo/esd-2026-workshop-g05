@@ -58,7 +58,7 @@ export default function App() {
     } else {
       setQuery(current.start);
       setVariables(current.startVariables ?? "{}");
-      say("Your turn!");
+      say(current.ask);
     }
   }, [levelNo, step]);
 
