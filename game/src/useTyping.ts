@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
-// hexa types her lines letter by letter
-export function useTyping(text: string, msPerLetter = 30) {
+// hexa types her lines letter by letter.
+// "times" counts how often she said something, so the same line is typed again
+export function useTyping(text: string, times: number, msPerLetter = 30) {
   const [count, setCount] = useState(0);
   const timer = useRef<number>(0);
 
@@ -14,7 +15,7 @@ export function useTyping(text: string, msPerLetter = 30) {
       });
     }, msPerLetter);
     return () => window.clearInterval(timer.current);
-  }, [text, msPerLetter]);
+  }, [text, times, msPerLetter]);
 
   const skip = () => {
     window.clearInterval(timer.current);

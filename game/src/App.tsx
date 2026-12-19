@@ -33,12 +33,14 @@ export default function App() {
   const [output, setOutput] = useState("");
   const [answered, setAnswered] = useState(false);
   const [hintsUsed, setHintsUsed] = useState(0);
-  const typing = useTyping(hexaSays);
+  const [timesSaid, setTimesSaid] = useState(0);
+  const typing = useTyping(hexaSays, timesSaid);
 
   // hexa's line plus the page it comes from (if it explains something)
   function say(text: string, from?: string) {
     setHexaSays(text);
     setSource(from);
+    setTimesSaid((n) => n + 1);
   }
   const current = level.steps[step];
   const problems = useProblems(query);
