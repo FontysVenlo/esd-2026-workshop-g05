@@ -14,12 +14,24 @@ export type Lookup = { what: string; id?: string };
 
 // hints go from a small nudge to the full solution, one per click on "Ask Hexa".
 // "code" replaces what's in the editor (a fill-in template or the solution)
+// resty, the rival (a REST API). poses for the showdown in level 4
+export type RestyPose = "idle" | "taunt" | "block" | "dizzy" | "proud" | "handshake";
+export type HexaPose = "idle" | "punch" | "handshake";
+
 export type Hint = { say: string; code?: string; source?: string };
 
 // every line that explains GraphQL names its source on graphql.org
 
 export type Step =
-  | { type: "say"; text: string; source?: string }
+  | {
+      type: "say";
+      text: string;
+      source?: string;
+      who?: "resty"; // resty says it instead of hexa
+      round?: string; // showdown: a new round starts
+      resty?: RestyPose;
+      hexa?: HexaPose;
+    }
   | {
       type: "question";
       ask: string;
@@ -51,6 +63,8 @@ export type Step =
       answer: number;
       explain: string; // why, shown after every answer
       source: string;
+      // showdown: who the right answer agrees with (default hexa)
+      winner?: "resty" | "draw";
     }
   | { type: "score" };
 
@@ -58,6 +72,7 @@ export type Level = {
   title: string;
   variables?: boolean; // show the variables box
   quiz?: boolean; // reading quiz, no editor
+  showdown?: boolean; // hexa vs. resty in the arena
   steps: Step[];
 };
 
@@ -196,7 +211,13 @@ export const levels: Level[] = [
       },
       {
         type: "say",
-        text: "That's the N+1 problem: one lookup for the list, then one more for every item in it.",
+        who: "resty",
+        text: "Six lookups for one request? Chatty much?",
+        source: "https://graphql.org/learn/performance/",
+      },
+      {
+        type: "say",
+        text: "Fair. That's the N+1 problem: one lookup for the list, then one more for every item in it.",
         source: "https://graphql.org/learn/performance/",
       },
       {
@@ -272,8 +293,21 @@ export const levels: Level[] = [
   {
     title: "Level 4: REST vs. GraphQL",
     quiz: true,
+    showdown: true,
     steps: [
-      { type: "say", text: "The team asks if GraphQL is worth it for MusicShelf. Read the cards, then answer. No rush." },
+      {
+        type: "say",
+        text: "The team asks if GraphQL is worth it for MusicShelf. Resty says REST does it all. Let's settle it!",
+      },
+      { type: "say", who: "resty", resty: "idle", text: "Nice hexagon, kid. Read your cards, I'll wait." },
+      {
+        type: "say",
+        who: "resty",
+        resty: "taunt",
+        round: "Round 1 · Fetching",
+        text: "My endpoints give you everything!",
+        source: "https://graphql.org/learn/serving-over-http/",
+      },
       {
         type: "card",
         title: "A · One endpoint",
@@ -308,6 +342,16 @@ export const levels: Level[] = [
         explain: "Fewer requests and smaller responses matter most on slow networks. That's exactly what GraphQL is good at.",
         source: "https://graphql.org/",
       },
+      { type: "say", who: "resty", resty: "dizzy", text: "Ugh... fine, that round is yours." },
+      {
+        type: "say",
+        who: "resty",
+        resty: "taunt",
+        hexa: "idle",
+        round: "Round 2 · Versioning",
+        text: "Just ship /v2!",
+        source: "https://graphql.org/faq/best-practices/",
+      },
       {
         type: "card",
         title: "C · Versioning",
@@ -326,6 +370,16 @@ export const levels: Level[] = [
         explain: "Clients only get the fields they ask for, so a new field changes nothing for them. Old fields are deprecated, not versioned.",
         source: "https://graphql.org/faq/best-practices/",
       },
+      { type: "say", who: "resty", resty: "dizzy", text: "Okay, okay. No /v2." },
+      {
+        type: "say",
+        who: "resty",
+        resty: "taunt",
+        hexa: "idle",
+        round: "Round 3 · Caching",
+        text: "My URLs cache themselves. Yours?",
+        source: "https://graphql.org/learn/caching/",
+      },
       {
         type: "card",
         title: "D · Caching",
@@ -341,12 +395,21 @@ export const levels: Level[] = [
           "Send queries with GET and give objects a globally unique id",
         ],
         answer: 2,
+        winner: "resty",
         explain: "POST to one URL is hard to cache by URL. Queries may be sent with GET, and a global id helps clients cache objects.",
         source: "https://graphql.org/learn/caching/",
       },
+      { type: "say", who: "resty", resty: "proud", text: "Ha! That one's mine." },
+      {
+        type: "say",
+        text: "Fair point, Resty. Caching by URL is easier with REST.",
+        source: "https://graphql.org/learn/caching/",
+      },
+      { type: "say", who: "resty", resty: "taunt", hexa: "idle", round: "Final round", text: "So you'll replace me?" },
       {
         type: "quiz",
         ask: "True or false: with GraphQL you have to replace your REST API.",
+        winner: "draw",
         choices: ["True", "False"],
         answer: 1,
         explain: "False. GraphQL isn't a replacement for REST, both can live side by side.",
@@ -355,6 +418,7 @@ export const levels: Level[] = [
       {
         type: "quiz",
         ask: "A second service for artists is added. Can GraphQL sit in front of the existing REST endpoints?",
+        winner: "draw",
         choices: [
           "No, GraphQL needs its own database",
           "Yes, GraphQL can be a layer over existing services and REST APIs",
@@ -364,6 +428,14 @@ export const levels: Level[] = [
         explain: "Resolvers can get data from anywhere, also from REST APIs you already have.",
         source: "https://graphql.org/faq/getting-started/",
       },
+      {
+        type: "say",
+        hexa: "handshake",
+        resty: "handshake",
+        text: "Replace you? Nope. GraphQL isn't a replacement for REST, both can co-exist.",
+        source: "https://graphql.org/faq/getting-started/",
+      },
+      { type: "say", who: "resty", text: "...Deal. Good fight, kid." },
       { type: "score" },
     ],
   },

@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
-import { levels, type Result } from "./levels";
+import { levels, type HexaPose, type RestyPose, type Result } from "./levels";
 import { useTyping } from "./useTyping";
 import QueryEditor from "./QueryEditor";
 import { useProblems } from "./useProblems";
 import Lookups from "./Lookups";
 import Checkpoint from "./Checkpoint";
 import Measure from "./Measure";
+import Arena from "./Arena";
 
 const LEVEL_KEY = "graphql-workshop:level";
 const STEP_KEY = "graphql-workshop:step";
 const DONE_KEY = "graphql-workshop:level-done";
 const POINTS_KEY = "graphql-workshop:points";
+const HP_KEY = "graphql-workshop:hp";
 
 function savedLevel() {
   const level = Number(localStorage.getItem(LEVEL_KEY));
@@ -30,6 +32,7 @@ export default function App() {
   const [levelDone, setLevelDone] = useState(() => localStorage.getItem(DONE_KEY) === "1");
   const [hexaSays, setHexaSays] = useState("");
   const [source, setSource] = useState<string | undefined>();
+  const [speaker, setSpeaker] = useState<"hexa" | "resty">("hexa");
   const [query, setQuery] = useState("{\n  playlists {\n    name\n  }\n}");
   const [variables, setVariables] = useState("{}");
   const [output, setOutput] = useState("");
@@ -39,13 +42,21 @@ export default function App() {
   const [points, setPoints] = useState(() => Number(localStorage.getItem(POINTS_KEY)) || 0);
   const [tries, setTries] = useState(0);
   const [showCards, setShowCards] = useState(false);
+  // showdown in level 4
+  const [hexaPose, setHexaPose] = useState<HexaPose>("idle");
+  const [restyPose, setRestyPose] = useState<RestyPose>("idle");
+  const [hp, setHp] = useState(() => {
+    const saved = localStorage.getItem(HP_KEY);
+    return saved ? (JSON.parse(saved) as { hexa: number; resty: number }) : { hexa: 100, resty: 100 };
+  });
   const [timesSaid, setTimesSaid] = useState(0);
   const typing = useTyping(hexaSays, timesSaid);
 
   // hexa's line plus the page it comes from (if it explains something)
-  function say(text: string, from?: string) {
+  function say(text: string, from?: string, who: "hexa" | "resty" = "hexa") {
     setHexaSays(text);
     setSource(from);
+    setSpeaker(who);
     setTimesSaid((n) => n + 1);
   }
   const current = level.steps[step];
@@ -58,9 +69,14 @@ export default function App() {
     setAnswered(false);
     setHintsUsed(0);
     setTries(0);
-    if (step === 0) setPoints(0);
+    if (step === 0) {
+      setPoints(0);
+      setHp({ hexa: 100, resty: 100 });
+    }
     if (current.type === "say") {
-      say(current.text, current.source);
+      say(current.text, current.source, current.who);
+      if (current.resty) setRestyPose(current.resty);
+      if (current.hexa) setHexaPose(current.hexa);
     } else if (current.type === "question") {
       say(current.ask);
     } else if (current.type === "lookups") {
@@ -79,6 +95,14 @@ export default function App() {
   }, [levelNo, step]);
 
   useEffect(() => localStorage.setItem(POINTS_KEY, String(points)), [points]);
+  useEffect(() => localStorage.setItem(HP_KEY, JSON.stringify(hp)), [hp]);
+
+  // the round we're in: the last round start up to this step
+  const round = level.steps
+    .slice(0, step + 1)
+    .reverse()
+    .find((s) => s.type === "say" && s.round);
+  const roundName = round?.type === "say" ? round.round : undefined;
 
   const quizSteps = level.steps.filter((s) => s.type === "quiz");
   const maxPoints = quizSteps.length * 2;
@@ -122,6 +146,7 @@ export default function App() {
     if (current.type !== "quiz" || answered) return;
     const right = choice === current.answer;
     if (right) setPoints((p) => p + (tries === 0 ? 2 : 1));
+    if (level.showdown) fight(right, current.winner);
     if (right || tries === 1) {
       setAnswered(true);
       const prefix = right ? "Right! " : `Not quite, it's "${current.choices[current.answer]}". `;
@@ -129,6 +154,22 @@ export default function App() {
     }
     setTries(1);
     say("Hmm, not that one. " + current.explain + " Try again!", current.source);
+  }
+
+  // a right answer hits the one it proves wrong, a wrong one gets blocked
+  function fight(right: boolean, winner?: "resty" | "draw") {
+    if (!right) {
+      setHexaPose("idle");
+      return setRestyPose("block");
+    }
+    if (winner === "draw") return;
+    if (winner === "resty") {
+      setRestyPose("proud");
+      return setHp((h) => ({ ...h, hexa: Math.max(0, h.hexa - 25) }));
+    }
+    setHexaPose("punch");
+    setRestyPose("dizzy");
+    setHp((h) => ({ ...h, resty: Math.max(0, h.resty - 20) }));
   }
 
   function onHint() {
@@ -201,6 +242,10 @@ export default function App() {
       )}
 
       {current.type === "lookups" && <Lookups query={current.query} />}
+
+      {level.showdown && (
+        <Arena round={roundName} hexa={hexaPose} resty={restyPose} hexaHp={hp.hexa} restyHp={hp.resty} />
+      )}
 
       {level.quiz && (
         <p>
@@ -304,9 +349,9 @@ export default function App() {
       )}
 
       <div id="box">
-        <img id="hexa" src="/hexa.png" alt="Hexa" width={64} height={64} />
+        <img id="hexa" src={`/${speaker}.png`} alt={speaker === "resty" ? "Resty" : "Hexa"} width={64} height={64} />
         <p>
-          <b>HEXA:</b> {typing.shown}
+          <b>{speaker.toUpperCase()}:</b> {typing.shown}
         </p>
         {source && typing.done && (
           <p className="source">

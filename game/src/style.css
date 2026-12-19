@@ -181,3 +181,95 @@ textarea {
   border: 1px solid #999;
   text-align: left;
 }
+
+/* showdown */
+.arena {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  max-width: 600px;
+  padding: 12px;
+  background: #223;
+  color: white;
+}
+
+.arena .round {
+  width: 100%;
+  margin: 0 0 8px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.fighter {
+  text-align: center;
+}
+
+.fighter img {
+  display: block;
+  margin: 8px auto 0;
+  image-rendering: pixelated;
+}
+
+.hp {
+  width: 120px;
+  height: 8px;
+  background: #600;
+}
+
+.hp div {
+  height: 100%;
+  background: #3c3;
+  transition: width 0.4s;
+}
+
+/* placeholder poses until the real art is in */
+.pose-punch {
+  animation: punch 0.4s;
+}
+
+.pose-dizzy {
+  animation: wobble 0.8s;
+}
+
+.pose-block {
+  animation: shake 0.3s;
+  filter: brightness(1.4);
+}
+
+.pose-proud {
+  animation: hop 0.6s;
+}
+
+.pose-handshake {
+  transform: scale(1.1);
+}
+
+@keyframes punch {
+  50% {
+    transform: translateX(30px);
+  }
+}
+
+@keyframes wobble {
+  25% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes shake {
+  33% {
+    transform: translateX(-4px);
+  }
+  66% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes hop {
+  50% {
+    transform: translateY(-16px);
+  }
+}
