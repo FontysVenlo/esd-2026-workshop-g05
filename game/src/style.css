@@ -273,3 +273,13 @@ textarea {
     transform: translateY(-16px);
   }
 }
+
+.bonus {
+  max-width: 600px;
+  margin: 24px auto;
+  text-align: left;
+}
+
+.bonus .done {
+  color: #1a6b1a;
+}

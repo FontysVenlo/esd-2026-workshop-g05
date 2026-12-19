@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { opensLevel } from "./checkpoints";
+import Bonus from "./Bonus";
 
 // end of a level: everyone looks at the slides, the next level needs the codeword from there
 type Props = { nextLevel: number; hasNext: boolean; onUnlock: () => void };
@@ -20,6 +21,7 @@ export default function Checkpoint({ nextLevel, hasNext, onUnlock }: Props) {
         <img src="/hexa.png" alt="Hexa" width={128} height={128} />
         <h1>Well done!</h1>
         <p>That was the last level for now.</p>
+        <Bonus level={nextLevel - 1} />
       </div>
     );
   }
@@ -43,6 +45,8 @@ export default function Checkpoint({ nextLevel, hasNext, onUnlock }: Props) {
         <button>Unlock</button>
       </form>
       {wrong && <p className="wrong">That's not it. Check the slide again.</p>}
+      <p>Done early? Try this while you wait:</p>
+      <Bonus level={nextLevel - 1} />
     </div>
   );
 }
