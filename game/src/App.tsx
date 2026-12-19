@@ -72,6 +72,8 @@ export default function App() {
     if (step === 0) {
       setPoints(0);
       setHp({ hexa: 100, resty: 100 });
+      // same names for everyone before the mutations
+      if (level.reset) fetch("/game/reset", { method: "POST" });
     }
     if (current.type === "say") {
       say(current.text, current.source, current.who);

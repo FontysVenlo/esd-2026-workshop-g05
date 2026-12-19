@@ -11,6 +11,7 @@ import { handleRest } from "./rest.ts";
 import { GraphQLError } from "graphql";
 import { RenameError, renamePlaylist } from "./service.ts";
 import { handleAnalyze } from "./analyze.ts";
+import { handleReset } from "./reset.ts";
 import { logLookup, tracePlugin, withTrace } from "./trace.ts";
 
 const MIN_LIMIT = 1;
@@ -112,6 +113,7 @@ const port = Number(process.env.PORT ?? 4000);
 
 createServer((req, res) => {
   if (handleAnalyze(req, res, schema)) return;
+  if (handleReset(req, res)) return;
   if (!handleRest(req, res)) {
     withTrace(req.headers["x-game-trace"] !== undefined, () => yoga(req, res));
   }

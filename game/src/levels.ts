@@ -73,6 +73,7 @@ export type Level = {
   variables?: boolean; // show the variables box
   quiz?: boolean; // reading quiz, no editor
   showdown?: boolean; // hexa vs. resty in the arena
+  reset?: boolean; // put the api data back to the start when the level begins
   steps: Step[];
 };
 
@@ -516,6 +517,57 @@ export const levels: Level[] = [
         type: "say",
         text: "My lines are back! A validation error stops the whole query, a field error only nulls that one field.",
         source: "https://graphql.org/learn/response/",
+      },
+    ],
+  },
+  {
+    title: "Level 6: Mutations",
+    reset: true,
+    steps: [
+      {
+        type: "say",
+        text: "Reading is done, now we change data. In GraphQL that's a mutation: it looks like a query, but starts with mutation.",
+        source: "https://graphql.org/learn/mutations/",
+      },
+      {
+        type: "task",
+        ask: "Give a playlist a new name with renamePlaylist. Fill in the blanks and ask for id and name back.",
+        start: "mutation {\n  renamePlaylist(input: { playlistId: ___, name: ___ }) {\n    ___\n  }\n}",
+        check: (result, query) => {
+          const playlist = result.data?.renamePlaylist;
+          return !result.errors && query.trim().startsWith("mutation") && !!playlist?.id && !!playlist?.name;
+        },
+        wrong: "Not yet. Is the id a real playlist in quotes, the name a string in quotes, and do you ask for id and name?",
+        hints: [
+          { say: "The blanks are values, like arguments in a query. Strings go in quotes.", source: "https://graphql.org/learn/mutations/" },
+          { say: 'playlistId is an id like "p1". name is any new name, like "Late Night Coding". After the ( ) pick the fields: id and name.' },
+          {
+            say: "Fill in the blanks.",
+            code: 'mutation {\n  renamePlaylist(input: { playlistId: "p1", name: ___ }) {\n    id\n    ___\n  }\n}',
+          },
+          {
+            say: "Here's the solution. Now run it!",
+            code: 'mutation {\n  renamePlaylist(input: { playlistId: "p1", name: "Late Night Coding" }) {\n    id\n    name\n  }\n}',
+          },
+        ],
+      },
+      {
+        type: "question",
+        ask: "Why don't you need an extra query afterwards to see the new name?",
+        choices: [
+          "The mutation returns the changed playlist, and you pick its fields like in a query",
+          "The game reloads all data on its own",
+          "Mutations always send back every field",
+        ],
+        answer: 0,
+        wrong: "Not quite. Look at what your mutation sent back.",
+        right: "Right! A mutation returns the changed object, and you choose its fields just like in a query.",
+        source: "https://graphql.org/learn/mutations/",
+      },
+      {
+        type: "say",
+        text: "Change the data and read the result, all in one request.",
+        source: "https://graphql.org/learn/mutations/",
       },
     ],
   },
