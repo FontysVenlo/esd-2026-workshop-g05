@@ -5,10 +5,12 @@ import QueryEditor from "./QueryEditor";
 import { useProblems } from "./useProblems";
 import Lookups from "./Lookups";
 import Checkpoint from "./Checkpoint";
+import Measure from "./Measure";
 
 const LEVEL_KEY = "graphql-workshop:level";
 const STEP_KEY = "graphql-workshop:step";
 const DONE_KEY = "graphql-workshop:level-done";
+const POINTS_KEY = "graphql-workshop:points";
 
 function savedLevel() {
   const level = Number(localStorage.getItem(LEVEL_KEY));
@@ -33,6 +35,10 @@ export default function App() {
   const [output, setOutput] = useState("");
   const [answered, setAnswered] = useState(false);
   const [hintsUsed, setHintsUsed] = useState(0);
+  // quiz: points of this level (2 on the first try, 1 on the second), tries on this question
+  const [points, setPoints] = useState(() => Number(localStorage.getItem(POINTS_KEY)) || 0);
+  const [tries, setTries] = useState(0);
+  const [showCards, setShowCards] = useState(false);
   const [timesSaid, setTimesSaid] = useState(0);
   const typing = useTyping(hexaSays, timesSaid);
 
@@ -51,18 +57,38 @@ export default function App() {
     localStorage.setItem(STEP_KEY, String(step));
     setAnswered(false);
     setHintsUsed(0);
+    setTries(0);
+    if (step === 0) setPoints(0);
     if (current.type === "say") {
       say(current.text, current.source);
     } else if (current.type === "question") {
       say(current.ask);
     } else if (current.type === "lookups") {
       say(current.text, current.source);
+    } else if (current.type === "card") {
+      say("Read card " + current.title.split(" ")[0] + ", then Next.");
+    } else if (current.type === "quiz") {
+      say(current.ask);
+    } else if (current.type === "score") {
+      say(scoreLine());
     } else {
       setQuery(current.start);
       setVariables(current.startVariables ?? "{}");
       say(current.ask);
     }
   }, [levelNo, step]);
+
+  useEffect(() => localStorage.setItem(POINTS_KEY, String(points)), [points]);
+
+  const quizSteps = level.steps.filter((s) => s.type === "quiz");
+  const maxPoints = quizSteps.length * 2;
+
+  function scoreLine() {
+    const share = points / maxPoints;
+    if (share >= 0.8) return "Great job! You really read the cards.";
+    if (share >= 0.5) return "Good! A few were tricky, the cards have the details.";
+    return "Some of these were hard. Have another look at the cards.";
+  }
 
   // next step, or the first step of the next level
   function advance() {
@@ -74,7 +100,7 @@ export default function App() {
   function onNext() {
     if (!typing.done) return typing.skip(); // first click finishes the line
     // questions and tasks need an answer first
-    if (current.type === "task" || (current.type === "question" && !answered)) return;
+    if (current.type === "task" || ((current.type === "question" || current.type === "quiz") && !answered)) return;
     advance();
   }
 
@@ -89,6 +115,20 @@ export default function App() {
       setVariables(current.show.variables);
       send(current.show.query, current.show.variables);
     }
+  }
+
+  // quiz: explanation after every answer, one more try after a wrong one
+  function onQuiz(choice: number) {
+    if (current.type !== "quiz" || answered) return;
+    const right = choice === current.answer;
+    if (right) setPoints((p) => p + (tries === 0 ? 2 : 1));
+    if (right || tries === 1) {
+      setAnswered(true);
+      const prefix = right ? "Right! " : `Not quite, it's "${current.choices[current.answer]}". `;
+      return say(prefix + current.explain, current.source);
+    }
+    setTries(1);
+    say("Hmm, not that one. " + current.explain + " Try again!", current.source);
   }
 
   function onHint() {
@@ -162,42 +202,106 @@ export default function App() {
 
       {current.type === "lookups" && <Lookups query={current.query} />}
 
-      <p>Write a query:</p>
-      <QueryEditor
-        value={query}
-        onChange={setQuery}
-        onRun={onRun}
-        badLines={problems?.flatMap((p) => (p.line ? [p.line] : [])) ?? []}
-      />
-      <ul className="problems">
-        {problems?.length === 0 && <li className="ok">Looks good</li>}
-        {problems?.map((p, i) => (
-          <li key={i}>
-            {p.kind === "syntax" ? "Syntax" : "Schema"}
-            {p.line ? `, line ${p.line}` : ""}: {p.message}
-          </li>
-        ))}
-      </ul>
-      {level.variables && (
+      {level.quiz && (
+        <p>
+          <button onClick={() => setShowCards(!showCards)}>📖 Cards</button>{" "}
+          {current.type === "quiz" && (
+            <small>
+              Question {quizSteps.indexOf(current) + 1} of {quizSteps.length}
+            </small>
+          )}
+        </p>
+      )}
+
+      {showCards && (
+        <div className="cards">
+          {level.steps.map((s, i) =>
+            s.type === "card" ? (
+              <div key={i} className="card">
+                <b>{s.title}</b>
+                <p>{s.text}</p>
+              </div>
+            ) : null,
+          )}
+        </div>
+      )}
+
+      {current.type === "card" && (
+        <div className="card">
+          <h2>{current.title}</h2>
+          <p>{current.text}</p>
+          {current.measure && <Measure />}
+          <p className="source">
+            Source:{" "}
+            <a href={current.source} target="_blank" rel="noreferrer">
+              {current.source.replace("https://", "")}
+            </a>
+          </p>
+        </div>
+      )}
+
+      {current.type === "quiz" && (
+        <div className="question">
+          <p>
+            <b>{current.ask}</b>
+          </p>
+          {current.code && <pre className="schema">{current.code}</pre>}
+          {current.choices.map((choice, i) => (
+            <button key={i} onClick={() => onQuiz(i)} disabled={answered}>
+              {choice}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {current.type === "score" && (
+        <div className="card">
+          <h2>
+            {points} of {maxPoints} points
+          </h2>
+        </div>
+      )}
+
+      {!level.quiz && (
         <>
-          <p>Variables (JSON):</p>
-          <textarea
-            className="variables"
-            aria-label="Variables"
-            rows={4}
-            cols={40}
-            spellCheck={false}
-            value={variables}
-            onChange={(e) => setVariables(e.target.value)}
+          <p>Write a query:</p>
+          <QueryEditor
+            value={query}
+            onChange={setQuery}
+            onRun={onRun}
+            badLines={problems?.flatMap((p) => (p.line ? [p.line] : [])) ?? []}
           />
+          <ul className="problems">
+            {problems?.length === 0 && <li className="ok">Looks good</li>}
+            {problems?.map((p, i) => (
+              <li key={i}>
+                {p.kind === "syntax" ? "Syntax" : "Schema"}
+                {p.line ? `, line ${p.line}` : ""}: {p.message}
+              </li>
+            ))}
+          </ul>
+          {level.variables && (
+            <>
+              <p>Variables (JSON):</p>
+              <textarea
+                className="variables"
+                aria-label="Variables"
+                rows={4}
+                cols={40}
+                spellCheck={false}
+                value={variables}
+                onChange={(e) => setVariables(e.target.value)}
+              />
+            </>
+          )}
+          <p>
+            <button onClick={onRun}>Run</button> <small>(Ctrl + Enter)</small>
+          </p>
+
+          <h2>Result</h2>
+          <pre>{output}</pre>
         </>
       )}
-      <p>
-        <button onClick={onRun}>Run</button> <small>(Ctrl + Enter)</small>
-      </p>
-
-      <h2>Result</h2>
-      <pre>{output}</pre>
 
       <div id="box">
         <img id="hexa" src="/hexa.png" alt="Hexa" width={64} height={64} />

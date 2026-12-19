@@ -8,6 +8,8 @@ export default defineConfig({
     proxy: {
       "/graphql": "http://localhost:4000",
       "/game/analyze": "http://localhost:4000",
+      // the REST endpoints, under /rest so they don't clash with the game's own paths
+      "/rest": { target: "http://localhost:4000", rewrite: (path) => path.replace(/^\/rest/, "") },
     },
   },
 });

@@ -153,3 +153,31 @@ textarea {
 .checkpoint .wrong {
   color: #b00020;
 }
+
+.card {
+  max-width: 600px;
+  margin: 12px 0;
+  padding: 8px 16px;
+  border: 2px solid #333;
+  background: #fffbea;
+}
+
+.cards .card {
+  font-size: 14px;
+}
+
+.question button {
+  display: block;
+  margin: 4px 0;
+}
+
+.measure {
+  border-collapse: collapse;
+}
+
+.measure th,
+.measure td {
+  padding: 4px 10px;
+  border: 1px solid #999;
+  text-align: left;
+}

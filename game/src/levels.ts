@@ -1,6 +1,8 @@
 // each level is a list of steps:
 // "say" shows a line, "question" waits for the right choice, "task" waits until check() is happy,
-// "lookups" runs a query with tracing and shows every data lookup the server made
+// "lookups" runs a query with tracing and shows every data lookup the server made.
+// quiz levels: "card" is something to read, "quiz" is a question with an explanation either way,
+// "score" shows the points at the end
 
 export type Result = {
   data?: Record<string, any> | null;
@@ -39,11 +41,23 @@ export type Step =
       wrong: string;
       hints: Hint[];
     }
-  | { type: "lookups"; query: string; text: string; source: string };
+  | { type: "lookups"; query: string; text: string; source: string }
+  | { type: "card"; title: string; text: string; source: string; measure?: boolean }
+  | {
+      type: "quiz";
+      ask: string;
+      code?: string;
+      choices: string[];
+      answer: number;
+      explain: string; // why, shown after every answer
+      source: string;
+    }
+  | { type: "score" };
 
 export type Level = {
   title: string;
   variables?: boolean; // show the variables box
+  quiz?: boolean; // reading quiz, no editor
   steps: Step[];
 };
 
@@ -253,6 +267,104 @@ export const levels: Level[] = [
         text: "When a field fails, you still get data for everything else, plus errors that explain what went wrong.",
         source: "https://graphql.org/learn/response/",
       },
+    ],
+  },
+  {
+    title: "Level 4: REST vs. GraphQL",
+    quiz: true,
+    steps: [
+      { type: "say", text: "The team asks if GraphQL is worth it for MusicShelf. Read the cards, then answer. No rush." },
+      {
+        type: "card",
+        title: "A · One endpoint",
+        text: "REST: every resource has its own URL, like /playlists/p1 or /tracks/t1. GraphQL: one endpoint, usually /graphql, and the API is built around types and fields.",
+        source: "https://graphql.org/learn/serving-over-http/",
+      },
+      {
+        type: "card",
+        title: "B · Measured live",
+        text: "We just loaded the detail screen of p1 from our own API, once with REST (without include) and once with GraphQL. GraphQL gets exactly the data you ask for in a single request.",
+        source: "https://graphql.org/",
+        measure: true,
+      },
+      {
+        type: "quiz",
+        ask: "How many requests did REST need for the detail screen of p1 (card B)?",
+        choices: ["1", "2", "4", "6"],
+        answer: 2,
+        explain: "Four: the playlist, its two tracks and the artist once. GraphQL needed one.",
+        source: "https://graphql.org/",
+      },
+      {
+        type: "quiz",
+        ask: "MusicShelf builds a mobile app for slow networks. What helps most?",
+        choices: [
+          "One request with only the fields the screen needs",
+          "More endpoints, one per screen element",
+          "Loading everything once and keeping it on the phone",
+          "Sending the data as XML",
+        ],
+        answer: 0,
+        explain: "Fewer requests and smaller responses matter most on slow networks. That's exactly what GraphQL is good at.",
+        source: "https://graphql.org/",
+      },
+      {
+        type: "card",
+        title: "C · Versioning",
+        text: "GraphQL can be versioned, but it avoids it by design: new fields don't break old queries, and old fields get deprecated instead of removed.",
+        source: "https://graphql.org/faq/best-practices/",
+      },
+      {
+        type: "quiz",
+        ask: "MusicShelf opens its API to other developers and adds a new field. Do old queries break?",
+        choices: [
+          "Yes, everyone has to switch to /v2",
+          "No, old queries keep working; old fields get deprecated",
+          "Only queries that use fragments",
+        ],
+        answer: 1,
+        explain: "Clients only get the fields they ask for, so a new field changes nothing for them. Old fields are deprecated, not versioned.",
+        source: "https://graphql.org/faq/best-practices/",
+      },
+      {
+        type: "card",
+        title: "D · Caching",
+        text: "With GraphQL there is no URL per object, so plain HTTP caching needs help: a globally unique id field, and queries may be sent with GET.",
+        source: "https://graphql.org/learn/caching/",
+      },
+      {
+        type: "quiz",
+        ask: "Our CDN caches by URL, but every GraphQL query goes to /graphql with POST. What does graphql.org suggest?",
+        choices: [
+          "Turn caching off, GraphQL can't be cached",
+          "Add a REST endpoint next to every query",
+          "Send queries with GET and give objects a globally unique id",
+        ],
+        answer: 2,
+        explain: "POST to one URL is hard to cache by URL. Queries may be sent with GET, and a global id helps clients cache objects.",
+        source: "https://graphql.org/learn/caching/",
+      },
+      {
+        type: "quiz",
+        ask: "True or false: with GraphQL you have to replace your REST API.",
+        choices: ["True", "False"],
+        answer: 1,
+        explain: "False. GraphQL isn't a replacement for REST, both can live side by side.",
+        source: "https://graphql.org/faq/getting-started/",
+      },
+      {
+        type: "quiz",
+        ask: "A second service for artists is added. Can GraphQL sit in front of the existing REST endpoints?",
+        choices: [
+          "No, GraphQL needs its own database",
+          "Yes, GraphQL can be a layer over existing services and REST APIs",
+          "Only if the REST API is rewritten first",
+        ],
+        answer: 1,
+        explain: "Resolvers can get data from anywhere, also from REST APIs you already have.",
+        source: "https://graphql.org/faq/getting-started/",
+      },
+      { type: "score" },
     ],
   },
 ];
