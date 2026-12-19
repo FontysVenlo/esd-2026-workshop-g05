@@ -90,6 +90,21 @@ type Playlist {
   tracks(limit: Int! = 10): [Track!]!
 }`;
 
+// level 5: the broken queries and what the api really answers
+const BROKEN_FIELD = '{\n  playlist(id: "p1") {\n    title\n  }\n}';
+const BROKEN_FIELD_RESPONSE = `{
+  "errors": [
+    { "message": "Cannot query field \\"title\\" on type \\"Playlist\\".", ... }
+  ]
+}`;
+const BROKEN_ID = '{\n  playlist(id: "p9") {\n    name\n  }\n}';
+const BROKEN_ID_RESPONSE = `{
+  "errors": [
+    { "message": "Playlist \\"p9\\" not found.", "path": ["playlist"], ... }
+  ],
+  "data": { "playlist": null }
+}`;
+
 export const levels: Level[] = [
   {
     title: "Level 1: Schema and your first query",
@@ -437,6 +452,71 @@ export const levels: Level[] = [
       },
       { type: "say", who: "resty", text: "...Deal. Good fight, kid." },
       { type: "score" },
+    ],
+  },
+  {
+    title: "Level 5: Understanding errors",
+    steps: [
+      // hexa's lines come from a query too, and someone broke it
+      { type: "say", text: "null" },
+      { type: "say", text: "...that was supposed to be my line! A colleague broke some queries. Let's find out what went wrong." },
+      {
+        type: "question",
+        ask: "What kind of error is this?",
+        code: BROKEN_FIELD + "\n\n# response\n" + BROKEN_FIELD_RESPONSE,
+        choices: [
+          "A validation error: the query doesn't fit the schema, so nothing runs",
+          "A field error while running: data plus errors",
+          "A network error: the server wasn't reached",
+        ],
+        answer: 0,
+        wrong: "Not quite. Look at the response: is there any data at all?",
+        right: "Right! The server checks the query against the schema first. One wrong field and nothing runs, so there is no data.",
+        source: "https://graphql.org/learn/validation/",
+      },
+      {
+        type: "task",
+        ask: "Fix it: a playlist has no title. Ask for its name instead.",
+        start: BROKEN_FIELD,
+        check: (result) => !result.errors && !!result.data?.playlist?.name,
+        wrong: "Still broken. Which fields does a Playlist have?",
+        hints: [
+          { say: "The error says which field is wrong, and the red line in the editor shows where.", source: "https://graphql.org/learn/validation/" },
+          { say: "Playlist has id, name and tracks. No title, that's on Track." },
+          { say: "Here's the solution. Now run it!", code: '{\n  playlist(id: "p1") {\n    name\n  }\n}' },
+        ],
+      },
+      {
+        type: "question",
+        ask: "And this one? What kind of error is it?",
+        code: BROKEN_ID + "\n\n# response\n" + BROKEN_ID_RESPONSE,
+        choices: [
+          "A validation error: the query doesn't fit the schema, so nothing runs",
+          "A field error while running: data plus errors",
+          "A network error: the server wasn't reached",
+        ],
+        answer: 1,
+        wrong: "Not quite. Look at the response: there is data, but playlist is null.",
+        right: "Right! The query is valid, but one field failed while running. You get data with playlist: null, and errors says why.",
+        source: "https://graphql.org/learn/response/",
+      },
+      {
+        type: "task",
+        ask: "Fix it: there is no playlist p9. Find an id that exists.",
+        start: BROKEN_ID,
+        check: (result) => !result.errors && !!result.data?.playlist?.name,
+        wrong: "No playlist yet. Got the ids? Put one of them into playlist(id: ...).",
+        hints: [
+          { say: "Ask the API itself: playlists { id } lists every id there is." },
+          { say: "Run this first, then use one of the ids in the playlist query.", code: "{\n  playlists {\n    id\n  }\n}" },
+          { say: "Here's the solution. Now run it!", code: '{\n  playlist(id: "p2") {\n    name\n  }\n}' },
+        ],
+      },
+      {
+        type: "say",
+        text: "My lines are back! A validation error stops the whole query, a field error only nulls that one field.",
+        source: "https://graphql.org/learn/response/",
+      },
     ],
   },
 ];
