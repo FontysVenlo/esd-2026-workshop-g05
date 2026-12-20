@@ -283,3 +283,18 @@ textarea {
 .bonus .done {
   color: #1a6b1a;
 }
+
+.training {
+  max-width: 600px;
+  margin: 0 auto 24px;
+  text-align: left;
+}
+
+.training button {
+  display: block;
+  margin: 4px 0;
+}
+
+.training button.right {
+  border: 2px solid #1a6b1a;
+}

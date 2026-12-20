@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { opensLevel } from "./checkpoints";
 import Bonus from "./Bonus";
+import Training from "./Training";
 
 // end of a level: everyone looks at the slides, the next level needs the codeword from there
 type Props = { nextLevel: number; hasNext: boolean; onUnlock: () => void };
@@ -8,6 +9,18 @@ type Props = { nextLevel: number; hasNext: boolean; onUnlock: () => void };
 export default function Checkpoint({ nextLevel, hasNext, onUnlock }: Props) {
   const [codeword, setCodeword] = useState("");
   const [wrong, setWrong] = useState(false);
+  const [training, setTraining] = useState(false);
+
+  // for everyone who is done early: the bonus task and the training room
+  const extras = (
+    <>
+      <Bonus level={nextLevel - 1} />
+      <p>
+        <button onClick={() => setTraining(!training)}>Hexa's training room</button>
+      </p>
+      {training && <Training upTo={nextLevel - 1} />}
+    </>
+  );
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -21,7 +34,7 @@ export default function Checkpoint({ nextLevel, hasNext, onUnlock }: Props) {
         <img src="/hexa.png" alt="Hexa" width={128} height={128} />
         <h1>Well done!</h1>
         <p>That was the last level for now.</p>
-        <Bonus level={nextLevel - 1} />
+        {extras}
       </div>
     );
   }
@@ -46,7 +59,7 @@ export default function Checkpoint({ nextLevel, hasNext, onUnlock }: Props) {
       </form>
       {wrong && <p className="wrong">That's not it. Check the slide again.</p>}
       <p>Done early? Try this while you wait:</p>
-      <Bonus level={nextLevel - 1} />
+      {extras}
     </div>
   );
 }
