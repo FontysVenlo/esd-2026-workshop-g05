@@ -18,7 +18,7 @@ export type Lookup = { what: string; id?: string };
 export type RestyPose = "idle" | "taunt" | "block" | "dizzy" | "proud" | "handshake";
 export type HexaPose = "idle" | "punch" | "handshake";
 
-export type Hint = { say: string; code?: string; source?: string };
+export type Hint = { say: string; code?: string; source?: string; story?: boolean };
 
 // every line that explains GraphQL names its source on graphql.org
 
@@ -27,6 +27,7 @@ export type Step =
       type: "say";
       text: string;
       source?: string;
+      story?: boolean; // only story or tone, nothing about GraphQL, so no source needed
       who?: "resty"; // resty says it instead of hexa
       round?: string; // showdown: a new round starts
       resty?: RestyPose;
@@ -110,10 +111,10 @@ export const levels: Level[] = [
   {
     title: "Level 1: Schema and your first query",
     steps: [
-      { type: "say", text: "Hi, I'm Hexa!" },
+      { type: "say", text: "Hi, I'm Hexa!", story: true },
       {
         type: "say",
-        text: "One rule: codewords only come from our slides. Digging them out of the repo, or asking an AI to do it, is against the rules.",
+        text: "One rule: codewords only come from our slides. Digging them out of the repo, or asking an AI to do it, is against the rules.", story: true,
       },
       {
         type: "say",
@@ -156,10 +157,10 @@ export const levels: Level[] = [
         wrong: "Not quite. Only the name of p1, nothing else.",
         hints: [
           { say: "Remember? In GraphQL you get exactly the fields you write down.", source: "https://graphql.org/learn/queries/" },
-          { say: "You need playlist(id: ...) and inside it only name." },
-          { say: "Fill in the blank and run it.", code: '{\n  playlist(id: "p1") {\n    ___\n  }\n}' },
+          { say: "You need playlist(id: ...) and inside it only name.", source: "https://graphql.org/learn/queries/" },
+          { say: "Fill in the blank and run it.", story: true, code: '{\n  playlist(id: "p1") {\n    ___\n  }\n}' },
           {
-            say: "Here's the solution: playlist finds the playlist, name is the only field we want. Now run it!",
+            say: "Here's the solution: playlist finds the playlist, name is the only field we want. Now run it!", source: "https://graphql.org/learn/queries/",
             code: '{\n  playlist(id: "p1") {\n    name\n  }\n}',
           },
         ],
@@ -198,13 +199,13 @@ export const levels: Level[] = [
         wrong: "Almost. I need every playlist with its name, and every track with title and artist name.",
         hints: [
           { say: "Like on the slide: a field that is an object gets its own { } with the fields you want.", source: "https://graphql.org/learn/queries/" },
-          { say: "Start with playlists instead of playlist(id: ...). Inside: name and tracks. Inside tracks: title and artist." },
+          { say: "Start with playlists instead of playlist(id: ...). Inside: name and tracks. Inside tracks: title and artist.", source: "https://graphql.org/learn/queries/" },
           {
-            say: "Fill in the blanks.",
+            say: "Fill in the blanks.", story: true,
             code: "{\n  playlists {\n    name\n    tracks {\n      ___\n      artist {\n        ___\n      }\n    }\n  }\n}",
           },
           {
-            say: "Here's the solution: three levels deep, still one request. Now run it!",
+            say: "Here's the solution: three levels deep, still one request. Now run it!", source: "https://graphql.org/learn/queries/",
             code: "{\n  playlists {\n    name\n    tracks {\n      title\n      artist {\n        name\n      }\n    }\n  }\n}",
           },
         ],
@@ -270,13 +271,13 @@ export const levels: Level[] = [
         wrong: "Not yet. Use $id and $limit in the query, so the values come from the variables box.",
         hints: [
           { say: "Variables need two things: you declare them, and you use them.", source: "https://graphql.org/learn/queries/" },
-          { say: "Declare them after the name: PlaylistDetails($id: ID!, $limit: Int!). Use them: id: $id and limit: $limit." },
+          { say: "Declare them after the name: PlaylistDetails($id: ID!, $limit: Int!). Use them: id: $id and limit: $limit.", source: "https://graphql.org/learn/queries/" },
           {
-            say: "Fill in the blanks.",
+            say: "Fill in the blanks.", story: true,
             code: "query PlaylistDetails($id: ID!, $limit: Int!) {\n  playlist(id: ___) {\n    name\n    tracks(limit: ___) {\n      title\n    }\n  }\n}",
           },
           {
-            say: "Here's the solution. The query stays the same, only the variables change. Now run it!",
+            say: "Here's the solution. The query stays the same, only the variables change. Now run it!", source: "https://graphql.org/learn/queries/",
             code: "query PlaylistDetails($id: ID!, $limit: Int!) {\n  playlist(id: $id) {\n    name\n    tracks(limit: $limit) {\n      title\n    }\n  }\n}",
           },
         ],
@@ -313,9 +314,9 @@ export const levels: Level[] = [
     steps: [
       {
         type: "say",
-        text: "The team asks if GraphQL is worth it for MusicShelf. Resty says REST does it all. Let's settle it!",
+        text: "The team asks if GraphQL is worth it for MusicShelf. Resty says REST does it all. Let's settle it!", story: true,
       },
-      { type: "say", who: "resty", resty: "idle", text: "Nice hexagon, kid. Read your cards, I'll wait." },
+      { type: "say", who: "resty", resty: "idle", text: "Nice hexagon, kid. Read your cards, I'll wait.", story: true },
       {
         type: "say",
         who: "resty",
@@ -358,7 +359,7 @@ export const levels: Level[] = [
         explain: "Fewer requests and smaller responses matter most on slow networks. That's exactly what GraphQL is good at.",
         source: "https://graphql.org/",
       },
-      { type: "say", who: "resty", resty: "dizzy", text: "Ugh... fine, that round is yours." },
+      { type: "say", who: "resty", resty: "dizzy", text: "Ugh... fine, that round is yours.", story: true },
       {
         type: "say",
         who: "resty",
@@ -386,7 +387,7 @@ export const levels: Level[] = [
         explain: "Clients only get the fields they ask for, so a new field changes nothing for them. Old fields are deprecated, not versioned.",
         source: "https://graphql.org/faq/best-practices/",
       },
-      { type: "say", who: "resty", resty: "dizzy", text: "Okay, okay. No /v2." },
+      { type: "say", who: "resty", resty: "dizzy", text: "Okay, okay. No /v2.", story: true },
       {
         type: "say",
         who: "resty",
@@ -415,13 +416,13 @@ export const levels: Level[] = [
         explain: "POST to one URL is hard to cache by URL. Queries may be sent with GET, and a global id helps clients cache objects.",
         source: "https://graphql.org/learn/caching/",
       },
-      { type: "say", who: "resty", resty: "proud", text: "Ha! That one's mine." },
+      { type: "say", who: "resty", resty: "proud", text: "Ha! That one's mine.", story: true },
       {
         type: "say",
         text: "Fair point, Resty. Caching by URL is easier with REST.",
         source: "https://graphql.org/learn/caching/",
       },
-      { type: "say", who: "resty", resty: "taunt", hexa: "idle", round: "Final round", text: "So you'll replace me?" },
+      { type: "say", who: "resty", resty: "taunt", hexa: "idle", round: "Final round", text: "So you'll replace me?", story: true },
       {
         type: "quiz",
         ask: "True or false: with GraphQL you have to replace your REST API.",
@@ -451,7 +452,7 @@ export const levels: Level[] = [
         text: "Replace you? Nope. GraphQL isn't a replacement for REST, both can co-exist.",
         source: "https://graphql.org/faq/getting-started/",
       },
-      { type: "say", who: "resty", text: "...Deal. Good fight, kid." },
+      { type: "say", who: "resty", text: "...Deal. Good fight, kid.", story: true },
       { type: "score" },
     ],
   },
@@ -459,8 +460,8 @@ export const levels: Level[] = [
     title: "Level 5: Understanding errors",
     steps: [
       // hexa's lines come from a query too, and someone broke it
-      { type: "say", text: "null" },
-      { type: "say", text: "...that was supposed to be my line! A colleague broke some queries. Let's find out what went wrong." },
+      { type: "say", text: "null", story: true },
+      { type: "say", text: "...that was supposed to be my line! A colleague broke some queries. Let's find out what went wrong.", story: true },
       {
         type: "question",
         ask: "What kind of error is this?",
@@ -483,8 +484,8 @@ export const levels: Level[] = [
         wrong: "Still broken. Which fields does a Playlist have?",
         hints: [
           { say: "The error says which field is wrong, and the red line in the editor shows where.", source: "https://graphql.org/learn/validation/" },
-          { say: "Playlist has id, name and tracks. No title, that's on Track." },
-          { say: "Here's the solution. Now run it!", code: '{\n  playlist(id: "p1") {\n    name\n  }\n}' },
+          { say: "Playlist has id, name and tracks. No title, that's on Track.", story: true },
+          { say: "Here's the solution. Now run it!", story: true, code: '{\n  playlist(id: "p1") {\n    name\n  }\n}' },
         ],
       },
       {
@@ -508,9 +509,9 @@ export const levels: Level[] = [
         check: (result) => !result.errors && !!result.data?.playlist?.name,
         wrong: "No playlist yet. Got the ids? Put one of them into playlist(id: ...).",
         hints: [
-          { say: "Ask the API itself: playlists { id } lists every id there is." },
-          { say: "Run this first, then use one of the ids in the playlist query.", code: "{\n  playlists {\n    id\n  }\n}" },
-          { say: "Here's the solution. Now run it!", code: '{\n  playlist(id: "p2") {\n    name\n  }\n}' },
+          { say: "Ask the API itself: playlists { id } lists every id there is.", story: true },
+          { say: "Run this first, then use one of the ids in the playlist query.", story: true, code: "{\n  playlists {\n    id\n  }\n}" },
+          { say: "Here's the solution. Now run it!", story: true, code: '{\n  playlist(id: "p2") {\n    name\n  }\n}' },
         ],
       },
       {
@@ -540,13 +541,13 @@ export const levels: Level[] = [
         wrong: "Not yet. Is the id a real playlist in quotes, the name a string in quotes, and do you ask for id and name?",
         hints: [
           { say: "The blanks are values, like arguments in a query. Strings go in quotes.", source: "https://graphql.org/learn/mutations/" },
-          { say: 'playlistId is an id like "p1". name is any new name, like "Late Night Coding". After the ( ) pick the fields: id and name.' },
+          { say: 'playlistId is an id like "p1". name is any new name, like "Late Night Coding". After the ( ) pick the fields: id and name.', source: "https://graphql.org/learn/mutations/" },
           {
-            say: "Fill in the blanks.",
+            say: "Fill in the blanks.", story: true,
             code: 'mutation {\n  renamePlaylist(input: { playlistId: "p1", name: ___ }) {\n    id\n    ___\n  }\n}',
           },
           {
-            say: "Here's the solution. Now run it!",
+            say: "Here's the solution. Now run it!", story: true,
             code: 'mutation {\n  renamePlaylist(input: { playlistId: "p1", name: "Late Night Coding" }) {\n    id\n    name\n  }\n}',
           },
         ],
