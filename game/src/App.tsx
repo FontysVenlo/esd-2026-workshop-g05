@@ -360,7 +360,7 @@ export default function App() {
       <div id="box">
         <img
           id="hexa"
-          src={speaker === "resty" ? "/resty.png" : `/assets/hexa-${mood}.png`}
+          src={speaker === "resty" ? `/assets/resty-${restyPose}.png` : `/assets/hexa-${mood}.png`}
           alt={speaker === "resty" ? "Resty" : "Hexa, " + mood}
           width={128}
           height={128}

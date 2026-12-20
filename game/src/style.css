@@ -307,18 +307,24 @@ small {
 }
 
 /* showdown */
+/* the ring in the server room, 320x180 shown 2x */
 .arena {
   display: flex;
   justify-content: space-around;
+  align-items: flex-end;
   flex-wrap: wrap;
-  max-width: 640px;
-  padding: 12px;
-  background: #223;
+  width: 640px;
+  height: 360px;
+  box-sizing: border-box;
+  padding: 12px 12px 40px;
+  background: url("/assets/bg-arena.png") 0 0 / 640px 360px;
   border: 2px solid var(--line);
   color: white;
+  text-shadow: 2px 2px 0 black;
 }
 
 .arena .round {
+  align-self: flex-start;
   width: 100%;
   margin: 0 0 8px;
   text-align: center;
@@ -347,7 +353,7 @@ small {
   transition: width 0.4s;
 }
 
-/* placeholder poses until the real art is in */
+/* a little motion on top of the pose art */
 .pose-punch {
   animation: punch 0.4s;
 }
@@ -358,15 +364,10 @@ small {
 
 .pose-block {
   animation: shake 0.3s;
-  filter: brightness(1.4);
 }
 
 .pose-proud {
   animation: hop 0.6s;
-}
-
-.pose-handshake {
-  transform: scale(1.1);
 }
 
 @keyframes punch {
