@@ -33,10 +33,16 @@
 
 body {
   margin: 0;
-  padding: 24px 32px 180px; /* room for the box */
-  background: var(--night);
+  padding: 24px 32px 220px; /* room for the box */
+  /* the office, darkened so the editor stays readable */
+  background:
+    linear-gradient(#120c1ee6, #120c1ee6),
+    url("/assets/bg-office.png") center / cover fixed;
+  background-color: var(--night);
   color: var(--text);
   font: 18px/1.45 "Pixelify Sans", sans-serif;
+  /* pixel art stays sharp when it's scaled up */
+  image-rendering: pixelated;
 }
 
 h1,
@@ -106,32 +112,38 @@ small {
   color: var(--muted);
 }
 
+/* hexa's dialog box: 9-slice frame from dialog-frame.png (16px corners, shown 2x) */
 #box {
   position: fixed;
   left: 24px;
   right: 24px;
-  bottom: 20px;
-  padding: 14px 18px;
-  background: var(--panel);
-  border: 4px solid var(--pink);
-  border-radius: 4px;
-  box-shadow: 0 0 0 4px var(--night);
+  bottom: 16px;
+  min-height: 136px;
+  padding: 4px 8px 4px 152px;
+  border: 32px solid transparent;
+  border-image: url("/assets/dialog-frame.png") 16 fill / 32px stretch;
 }
 
 #box p {
   margin: 0 0 8px;
-  font-size: 20px;
+  font-size: 22px;
 }
 
-#box b {
-  color: var(--pink-light);
-}
-
-/* placeholder until we have real art */
 #hexa {
-  float: left;
-  margin-right: 12px;
-  image-rendering: pixelated;
+  position: absolute;
+  left: -8px;
+  bottom: -12px;
+}
+
+.nameplate {
+  position: absolute;
+  top: -50px;
+  left: 0;
+  padding: 4px 12px;
+  background: var(--pink);
+  border: 3px solid var(--pink-dark);
+  color: white;
+  font: 14px "Press Start 2P", monospace;
 }
 
 /* query editor */

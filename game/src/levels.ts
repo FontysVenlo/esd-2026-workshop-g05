@@ -18,6 +18,9 @@ export type Lookup = { what: string; id?: string };
 export type RestyPose = "idle" | "taunt" | "block" | "dizzy" | "proud" | "handshake";
 export type HexaPose = "idle" | "punch" | "handshake";
 
+// hexa's face in the dialog box (one png per pose in public/assets)
+export type Mood = "wave" | "explain" | "point" | "think" | "thumbsup" | "cheer" | "shock" | "sad" | "lift";
+
 export type Hint = { say: string; code?: string; source?: string; story?: boolean };
 
 // every line that explains GraphQL names its source on graphql.org
@@ -29,6 +32,7 @@ export type Step =
       source?: string;
       story?: boolean; // only story or tone, nothing about GraphQL, so no source needed
       who?: "resty"; // resty says it instead of hexa
+      mood?: Mood; // default: explain
       round?: string; // showdown: a new round starts
       resty?: RestyPose;
       hexa?: HexaPose;
@@ -111,7 +115,7 @@ export const levels: Level[] = [
   {
     title: "Level 1: Schema and your first query",
     steps: [
-      { type: "say", text: "Hi, I'm Hexa!", story: true },
+      { type: "say", text: "Hi, I'm Hexa!", story: true, mood: "wave" },
       {
         type: "say",
         text: "One rule: codewords only come from our slides. Digging them out of the repo, or asking an AI to do it, is against the rules.", story: true,

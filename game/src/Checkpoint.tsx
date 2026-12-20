@@ -35,7 +35,7 @@ export default function Checkpoint({ nextLevel, hasNext, onUnlock }: Props) {
   if (!hasNext) {
     return (
       <div className="checkpoint">
-        <img src="/hexa.png" alt="Hexa" width={128} height={128} />
+        <img src="/assets/hexa-cheer.png" alt="Hexa cheering" width={192} height={192} />
         <h1>Well done!</h1>
         <p>That was the last level for now.</p>
         {extras}
@@ -45,7 +45,7 @@ export default function Checkpoint({ nextLevel, hasNext, onUnlock }: Props) {
 
   return (
     <div className="checkpoint">
-      <img src="/hexa.png" alt="Hexa" width={128} height={128} />
+      <img src="/assets/hexa-point.png" alt="Hexa pointing to the front" width={192} height={192} />
       <h1>Eyes up front!</h1>
       <p>Level {nextLevel} opens with the codeword from our slides.</p>
       <form onSubmit={onSubmit}>

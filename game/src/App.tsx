@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { levels, type HexaPose, type RestyPose, type Result } from "./levels";
+import { levels, type HexaPose, type Mood, type RestyPose, type Result } from "./levels";
 import { useTyping } from "./useTyping";
 import QueryEditor from "./QueryEditor";
 import { useProblems } from "./useProblems";
@@ -33,6 +33,7 @@ export default function App() {
   const [hexaSays, setHexaSays] = useState("");
   const [source, setSource] = useState<string | undefined>();
   const [speaker, setSpeaker] = useState<"hexa" | "resty">("hexa");
+  const [mood, setMood] = useState<Mood>("explain");
   const [query, setQuery] = useState("{\n  playlists {\n    name\n  }\n}");
   const [variables, setVariables] = useState("{}");
   const [output, setOutput] = useState("");
@@ -53,10 +54,11 @@ export default function App() {
   const typing = useTyping(hexaSays, timesSaid);
 
   // hexa's line plus the page it comes from (if it explains something)
-  function say(text: string, from?: string, who: "hexa" | "resty" = "hexa") {
+  function say(text: string, from?: string, who: "hexa" | "resty" = "hexa", face: Mood = "explain") {
     setHexaSays(text);
     setSource(from);
     setSpeaker(who);
+    setMood(face);
     setTimesSaid((n) => n + 1);
   }
   const current = level.steps[step];
@@ -76,23 +78,23 @@ export default function App() {
       if (level.reset) fetch("/game/reset", { method: "POST" });
     }
     if (current.type === "say") {
-      say(current.text, current.source, current.who);
+      say(current.text, current.source, current.who, current.mood);
       if (current.resty) setRestyPose(current.resty);
       if (current.hexa) setHexaPose(current.hexa);
     } else if (current.type === "question") {
-      say(current.ask);
+      say(current.ask, undefined, "hexa", "think");
     } else if (current.type === "lookups") {
       say(current.text, current.source);
     } else if (current.type === "card") {
       say("Read card " + current.title.split(" ")[0] + ", then Next.");
     } else if (current.type === "quiz") {
-      say(current.ask);
+      say(current.ask, undefined, "hexa", "think");
     } else if (current.type === "score") {
-      say(scoreLine());
+      say(scoreLine(), undefined, "hexa", scoreMood());
     } else {
       setQuery(current.start);
       setVariables(current.startVariables ?? "{}");
-      say(current.ask);
+      say(current.ask, undefined, "hexa", "point");
     }
   }, [levelNo, step]);
 
@@ -116,6 +118,11 @@ export default function App() {
     return "Some of these were hard. Have another look at the cards.";
   }
 
+  function scoreMood(): Mood {
+    const share = points / maxPoints;
+    return share >= 0.8 ? "cheer" : share >= 0.5 ? "thumbsup" : "explain";
+  }
+
   // next step, or the first step of the next level
   function advance() {
     if (step < level.steps.length - 1) return setStep(step + 1);
@@ -133,9 +140,9 @@ export default function App() {
   function onChoose(choice: number) {
     if (current.type !== "question") return;
     if (answered) return;
-    if (choice !== current.answer) return say(current.wrong);
+    if (choice !== current.answer) return say(current.wrong, undefined, "hexa", "sad");
     setAnswered(true);
-    say(current.right, current.source);
+    say(current.right, current.source, "hexa", "thumbsup");
     if (current.show) {
       setQuery(current.show.query);
       setVariables(current.show.variables);
@@ -152,10 +159,10 @@ export default function App() {
     if (right || tries === 1) {
       setAnswered(true);
       const prefix = right ? "Right! " : `Not quite, it's "${current.choices[current.answer]}". `;
-      return say(prefix + current.explain, current.source);
+      return say(prefix + current.explain, current.source, "hexa", right ? "thumbsup" : "sad");
     }
     setTries(1);
-    say("Hmm, not that one. " + current.explain + " Try again!", current.source);
+    say("Hmm, not that one. " + current.explain + " Try again!", current.source, "hexa", "think");
   }
 
   // a right answer hits the one it proves wrong, a wrong one gets blocked
@@ -178,7 +185,7 @@ export default function App() {
     if (current.type !== "task" || hintsUsed >= current.hints.length) return;
     const hint = current.hints[hintsUsed];
     setHintsUsed(hintsUsed + 1);
-    say(hint.say, hint.source);
+    say(hint.say, hint.source, "hexa", "think");
     if (hint.code) setQuery(hint.code);
   }
 
@@ -211,7 +218,7 @@ export default function App() {
     const result = await send(query, variables);
     if (!result || current.type !== "task") return;
     if (current.check(result, query)) advance();
-    else say(current.wrong);
+    else say(current.wrong, undefined, "hexa", result.errors ? "shock" : "sad");
   }
 
   function onUnlock() {
@@ -351,10 +358,15 @@ export default function App() {
       )}
 
       <div id="box">
-        <img id="hexa" src={`/${speaker}.png`} alt={speaker === "resty" ? "Resty" : "Hexa"} width={64} height={64} />
-        <p>
-          <b>{speaker.toUpperCase()}:</b> {typing.shown}
-        </p>
+        <img
+          id="hexa"
+          src={speaker === "resty" ? "/resty.png" : `/assets/hexa-${mood}.png`}
+          alt={speaker === "resty" ? "Resty" : "Hexa, " + mood}
+          width={128}
+          height={128}
+        />
+        <span className="nameplate">{speaker.toUpperCase()}</span>
+        <p>{typing.shown}</p>
         {source && typing.done && (
           <p className="source">
             Source:{" "}
