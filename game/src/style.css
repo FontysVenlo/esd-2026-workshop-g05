@@ -1,25 +1,130 @@
-body {
-  font-family: sans-serif;
-  margin: 20px;
-  padding-bottom: 140px; /* room for the box */
+/* all fonts ship with the game (SIL OFL, licenses next to them), so it works offline */
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("/fonts/PixelifySans.ttf");
+  font-weight: 400 700;
 }
 
-textarea {
-  font-family: monospace;
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("/fonts/PressStart2P-Regular.ttf");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono.ttf");
+  font-weight: 100 800;
+}
+
+:root {
+  --pink: #e10098;
+  --pink-light: #ff5cc8;
+  --pink-dark: #9e006b;
+  --night: #120c1e;
+  --panel: #1d1430;
+  --panel-light: #2a1f45;
+  --line: #4a3a6b;
+  --text: #f4e9f7;
+  --muted: #b9a8c9;
+  --good: #7ee08a;
+  --bad: #ff6b81;
+  --code: "JetBrains Mono", monospace;
+}
+
+body {
+  margin: 0;
+  padding: 24px 32px 180px; /* room for the box */
+  background: var(--night);
+  color: var(--text);
+  font: 18px/1.45 "Pixelify Sans", sans-serif;
+}
+
+h1,
+h2 {
+  font-family: "Press Start 2P", monospace;
+  font-weight: normal;
+  line-height: 1.5;
+}
+
+h1 {
+  margin: 0 0 20px;
+  font-size: 20px;
+  color: white;
+  text-shadow: 3px 3px 0 var(--pink-dark);
+}
+
+h2 {
+  font-size: 14px;
+  color: var(--pink-light);
+}
+
+a {
+  color: var(--pink-light);
+}
+
+button {
+  padding: 6px 14px;
+  border: 2px solid var(--pink);
+  border-radius: 2px;
+  background: var(--panel-light);
+  color: var(--text);
+  font: 600 16px "Pixelify Sans", sans-serif;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--pink-dark);
+}
+
+button:hover:not(:disabled) {
+  background: var(--pink);
+  color: white;
+}
+
+button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--pink-dark);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+textarea,
+input {
+  font-family: var(--code);
+}
+
+pre {
+  max-width: 900px;
+  padding: 10px 14px;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  font: 14px/1.5 var(--code);
+  overflow: auto;
+}
+
+small {
+  color: var(--muted);
 }
 
 #box {
   position: fixed;
-  left: 20px;
-  right: 20px;
+  left: 24px;
+  right: 24px;
   bottom: 20px;
-  padding: 12px 16px;
-  background: white;
-  border: 3px solid black;
+  padding: 14px 18px;
+  background: var(--panel);
+  border: 4px solid var(--pink);
+  border-radius: 4px;
+  box-shadow: 0 0 0 4px var(--night);
 }
 
 #box p {
   margin: 0 0 8px;
+  font-size: 20px;
+}
+
+#box b {
+  color: var(--pink-light);
 }
 
 /* placeholder until we have real art */
@@ -32,10 +137,11 @@ textarea {
 /* query editor */
 .query-editor {
   position: relative;
-  width: 560px;
-  height: 200px;
-  border: 1px solid #888;
-  background: #fafafa;
+  width: 620px;
+  max-width: 100%;
+  height: 220px;
+  border: 2px solid var(--pink);
+  background: var(--panel);
 }
 
 .query-colors,
@@ -47,9 +153,9 @@ textarea {
   height: 100%;
   box-sizing: border-box;
   margin: 0;
-  padding: 8px;
+  padding: 10px;
   border: 0;
-  font: 14px/20px monospace;
+  font: 15px/22px var(--code);
   white-space: pre;
   overflow: auto;
 }
@@ -60,7 +166,7 @@ textarea {
 }
 
 .query-colors div {
-  height: 20px;
+  height: 22px;
 }
 
 .query-input {
@@ -68,32 +174,32 @@ textarea {
   outline: none;
   background: transparent;
   color: transparent;
-  caret-color: #000;
+  caret-color: white;
 }
 
-.c-keyword { color: #b3006e; font-weight: bold; }
-.c-field { color: #222; }
-.c-argument { color: #c25e00; }
-.c-type { color: #00737a; }
-.c-variable { color: #7a3cc4; }
-.c-string { color: #2c7a2c; }
-.c-number { color: #1d4fb8; }
-.c-comment { color: #999; font-style: italic; }
-.c-punct { color: #777; }
+.c-keyword { color: #ff7ad1; font-weight: bold; }
+.c-field { color: #9ad7ff; }
+.c-argument { color: #ffc46b; }
+.c-type { color: #6fe3d6; }
+.c-variable { color: #c9a6ff; }
+.c-string { color: #b9f18c; }
+.c-number { color: #ffd76b; }
+.c-comment { color: #7d6d91; font-style: italic; }
+.c-punct { color: #b9a8c9; }
 
 .query-colors .bad {
-  background: #ffe0e0;
+  background: #5a1830;
 }
 
 .problems {
   margin: 6px 0;
   padding-left: 18px;
-  color: #b00020;
-  font-size: 14px;
+  color: var(--bad);
+  font-size: 15px;
 }
 
 .problems .ok {
-  color: #2c7a2c;
+  color: var(--good);
 }
 
 .question {
@@ -102,41 +208,45 @@ textarea {
 
 .question button {
   display: block;
-  margin: 4px 0;
+  margin: 8px 0;
+  text-align: left;
 }
 
 .schema {
-  padding: 8px;
-  background: #f3f3f3;
-  border: 1px solid #ccc;
   width: fit-content;
 }
 
 #box .source {
-  font-size: 12px;
-  color: #666;
+  font-size: 14px;
+  color: var(--muted);
 }
 
 .lookups li {
   display: inline-block;
   margin: 0 6px 6px 0;
   padding: 4px 8px;
-  border: 1px solid #999;
-  background: #f3f3f3;
+  border: 2px solid var(--line);
+  background: var(--panel-light);
+  font-family: var(--code);
+  font-size: 14px;
 }
 
 .lookups li.again {
-  border-color: #c00;
-  background: #ffe0e0;
+  border-color: var(--bad);
+  background: #5a1830;
 }
 
 .variables {
   display: block;
-  font: 14px/20px monospace;
+  padding: 8px;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font: 15px/22px var(--code);
 }
 
 .checkpoint {
-  margin-top: 80px;
+  margin-top: 60px;
   text-align: center;
 }
 
@@ -145,30 +255,32 @@ textarea {
 }
 
 .checkpoint input {
+  padding: 6px 10px;
+  border: 2px solid var(--pink);
+  background: var(--panel);
+  color: white;
   font-size: 20px;
-  padding: 4px 8px;
   text-transform: uppercase;
 }
 
 .checkpoint .wrong {
-  color: #b00020;
+  color: var(--bad);
 }
 
 .card {
-  max-width: 600px;
+  max-width: 640px;
   margin: 12px 0;
-  padding: 8px 16px;
-  border: 2px solid #333;
-  background: #fffbea;
+  padding: 10px 18px;
+  border: 2px solid var(--pink);
+  background: var(--panel);
+}
+
+.card h2 {
+  margin-top: 8px;
 }
 
 .cards .card {
-  font-size: 14px;
-}
-
-.question button {
-  display: block;
-  margin: 4px 0;
+  font-size: 16px;
 }
 
 .measure {
@@ -178,7 +290,7 @@ textarea {
 .measure th,
 .measure td {
   padding: 4px 10px;
-  border: 1px solid #999;
+  border: 1px solid var(--line);
   text-align: left;
 }
 
@@ -187,9 +299,10 @@ textarea {
   display: flex;
   justify-content: space-around;
   flex-wrap: wrap;
-  max-width: 600px;
+  max-width: 640px;
   padding: 12px;
   background: #223;
+  border: 2px solid var(--line);
   color: white;
 }
 
@@ -197,7 +310,7 @@ textarea {
   width: 100%;
   margin: 0 0 8px;
   text-align: center;
-  font-weight: bold;
+  font: 12px "Press Start 2P", monospace;
 }
 
 .fighter {
@@ -275,32 +388,33 @@ textarea {
 }
 
 .bonus {
-  max-width: 600px;
+  max-width: 640px;
   margin: 24px auto;
   text-align: left;
 }
 
 .bonus .done {
-  color: #1a6b1a;
+  color: var(--good);
 }
 
 .training {
-  max-width: 600px;
+  max-width: 640px;
   margin: 0 auto 24px;
   text-align: left;
 }
 
 .training button {
   display: block;
-  margin: 4px 0;
+  margin: 8px 0;
+  text-align: left;
 }
 
 .training button.right {
-  border: 2px solid #1a6b1a;
+  border-color: var(--good);
 }
 
 .golf {
-  max-width: 600px;
+  max-width: 640px;
   margin: 0 auto 24px;
   text-align: left;
 }
