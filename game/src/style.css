@@ -298,3 +298,9 @@ textarea {
 .training button.right {
   border: 2px solid #1a6b1a;
 }
+
+.golf {
+  max-width: 600px;
+  margin: 0 auto 24px;
+  text-align: left;
+}

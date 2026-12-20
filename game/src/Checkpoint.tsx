@@ -2,6 +2,7 @@ import { useState } from "react";
 import { opensLevel } from "./checkpoints";
 import Bonus from "./Bonus";
 import Training from "./Training";
+import Golf from "./Golf";
 
 // end of a level: everyone looks at the slides, the next level needs the codeword from there
 type Props = { nextLevel: number; hasNext: boolean; onUnlock: () => void };
@@ -10,15 +11,18 @@ export default function Checkpoint({ nextLevel, hasNext, onUnlock }: Props) {
   const [codeword, setCodeword] = useState("");
   const [wrong, setWrong] = useState(false);
   const [training, setTraining] = useState(false);
+  const [golf, setGolf] = useState(false);
 
   // for everyone who is done early: the bonus task and the training room
   const extras = (
     <>
       <Bonus level={nextLevel - 1} />
       <p>
-        <button onClick={() => setTraining(!training)}>Hexa's training room</button>
+        <button onClick={() => setTraining(!training)}>Hexa's training room</button>{" "}
+        <button onClick={() => setGolf(!golf)}>Query golf</button>
       </p>
       {training && <Training upTo={nextLevel - 1} />}
+      {golf && <Golf upTo={nextLevel - 1} />}
     </>
   );
 
