@@ -43,10 +43,23 @@ export default function Checkpoint({ nextLevel, hasNext, onUnlock }: Props) {
     );
   }
 
+  // the break comes after level 3, the basics are done then
+  const isBreak = nextLevel === 3;
+
   return (
-    <div className="checkpoint">
-      <img src="/assets/hexa-point.png" alt="Hexa pointing to the front" width={192} height={192} />
-      <h1>Eyes up front!</h1>
+    <div className={isBreak ? "checkpoint break" : "checkpoint"}>
+      {isBreak ? (
+        <>
+          <img src="/assets/hexa-lift.png" alt="Hexa lifting a dumbbell" width={192} height={192} />
+          <h1>Break time!</h1>
+          <p className="big">Back in 10. Your progress is saved.</p>
+        </>
+      ) : (
+        <>
+          <img src="/assets/hexa-point.png" alt="Hexa pointing to the front" width={192} height={192} />
+          <h1>Eyes up front!</h1>
+        </>
+      )}
       <p>Level {nextLevel} opens with the codeword from our slides.</p>
       <form onSubmit={onSubmit}>
         <input
