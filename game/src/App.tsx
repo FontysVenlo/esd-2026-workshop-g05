@@ -7,6 +7,7 @@ import Lookups from "./Lookups";
 import Checkpoint from "./Checkpoint";
 import Measure from "./Measure";
 import Arena from "./Arena";
+import { reactTo } from "./reactions";
 
 const LEVEL_KEY = "graphql-workshop:level";
 const STEP_KEY = "graphql-workshop:step";
@@ -39,6 +40,8 @@ export default function App() {
   const [output, setOutput] = useState("");
   const [answered, setAnswered] = useState(false);
   const [hintsUsed, setHintsUsed] = useState(0);
+  // mistakes hexa already talked about in this task
+  const [reacted, setReacted] = useState<string[]>([]);
   // quiz: points of this level (2 on the first try, 1 on the second), tries on this question
   const [points, setPoints] = useState(() => Number(localStorage.getItem(POINTS_KEY)) || 0);
   const [tries, setTries] = useState(0);
@@ -70,6 +73,7 @@ export default function App() {
     localStorage.setItem(STEP_KEY, String(step));
     setAnswered(false);
     setHintsUsed(0);
+    setReacted([]);
     setTries(0);
     if (step === 0) {
       setPoints(0);
@@ -217,8 +221,11 @@ export default function App() {
   async function onRun() {
     const result = await send(query, variables);
     if (!result || current.type !== "task") return;
-    if (current.check(result, query)) advance();
-    else say(current.wrong, undefined, "hexa", result.errors ? "shock" : "sad");
+    if (current.check(result, query)) return advance();
+    const reaction = reactTo(result, reacted);
+    if (!reaction) return say(current.wrong, undefined, "hexa", result.errors ? "shock" : "sad");
+    setReacted([...reacted, reaction.kind]);
+    say(reaction.say, reaction.source, "hexa", reaction.mood);
   }
 
   function onUnlock() {
