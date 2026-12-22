@@ -514,3 +514,38 @@ small {
 .sources li {
   margin: 6px 0;
 }
+
+/* title and setup check */
+.title {
+  min-height: calc(100vh - 48px);
+  margin: -24px -32px -220px;
+  padding: 40px 32px;
+  background: linear-gradient(#120c1e66, #120c1ecc), url("/assets/bg-title.png") center / cover;
+  text-align: center;
+}
+
+.title img {
+  display: block;
+  margin: 0 auto 16px;
+}
+
+.setup {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  font-size: 20px;
+}
+
+.setup .ok {
+  color: var(--good);
+}
+
+.setup .bad {
+  color: var(--bad);
+}
+
+.title button {
+  font-size: 22px;
+}

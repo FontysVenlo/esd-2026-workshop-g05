@@ -9,6 +9,7 @@ import Measure from "./Measure";
 import Arena from "./Arena";
 import { reactTo } from "./reactions";
 import Sources from "./Sources";
+import Title from "./Title";
 import { applyZoom, presenter, savedZoom } from "./presenter";
 import { blip, isMuted, play, setMuted } from "./sounds";
 
@@ -17,6 +18,7 @@ const STEP_KEY = "graphql-workshop:step";
 const DONE_KEY = "graphql-workshop:level-done";
 const POINTS_KEY = "graphql-workshop:points";
 const HP_KEY = "graphql-workshop:hp";
+const STARTED_KEY = "graphql-workshop:started";
 
 function savedLevel() {
   const level = Number(localStorage.getItem(LEVEL_KEY));
@@ -50,6 +52,7 @@ export default function App() {
   const [tries, setTries] = useState(0);
   const [showCards, setShowCards] = useState(false);
   const [showSources, setShowSources] = useState(false);
+  const [started, setStarted] = useState(() => localStorage.getItem(STARTED_KEY) === "1");
   const [zoom, setZoom] = useState(savedZoom);
   useEffect(() => applyZoom(zoom), [zoom]);
   // showdown in level 4
@@ -293,6 +296,18 @@ export default function App() {
       {showSources && <Sources onClose={() => setShowSources(false)} />}
     </>
   );
+
+  if (!started) {
+    return (
+      <Title
+        onStart={() => {
+          localStorage.setItem(STARTED_KEY, "1");
+          setStarted(true);
+          play("ui-click");
+        }}
+      />
+    );
+  }
 
   if (levelDone) {
     return (
