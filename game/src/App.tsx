@@ -409,7 +409,9 @@ export default function App() {
       )}
 
       <div id="box">
+        {/* key: a new pose pops in instead of just switching */}
         <img
+          key={speaker === "resty" ? "resty-" + restyPose : mood}
           id="hexa"
           src={speaker === "resty" ? `/assets/resty-${restyPose}.png` : `/assets/hexa-${mood}.png`}
           alt={speaker === "resty" ? "Resty" : "Hexa, " + mood}
