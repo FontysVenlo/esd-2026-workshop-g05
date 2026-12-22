@@ -457,6 +457,13 @@ small {
   gap: 10px;
 }
 
+.menu .badge {
+  align-self: center;
+  padding: 4px 8px;
+  background: var(--pink);
+  font: 10px "Press Start 2P", monospace;
+}
+
 .overlay {
   position: fixed;
   inset: 0;

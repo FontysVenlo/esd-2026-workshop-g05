@@ -9,6 +9,7 @@ import Measure from "./Measure";
 import Arena from "./Arena";
 import { reactTo } from "./reactions";
 import Sources from "./Sources";
+import { applyZoom, presenter, savedZoom } from "./presenter";
 
 const LEVEL_KEY = "graphql-workshop:level";
 const STEP_KEY = "graphql-workshop:step";
@@ -48,6 +49,8 @@ export default function App() {
   const [tries, setTries] = useState(0);
   const [showCards, setShowCards] = useState(false);
   const [showSources, setShowSources] = useState(false);
+  const [zoom, setZoom] = useState(savedZoom);
+  useEffect(() => applyZoom(zoom), [zoom]);
   // showdown in level 4
   const [hexaPose, setHexaPose] = useState<HexaPose>("idle");
   const [restyPose, setRestyPose] = useState<RestyPose>("idle");
@@ -241,9 +244,24 @@ export default function App() {
     setStep(0);
   }
 
+  // presenter only: behind time? jump straight to the result
+  function onSkipToScore() {
+    const score = level.steps.findIndex((s) => s.type === "score");
+    if (score > step) setStep(score);
+  }
+
+  const zoomBy = (delta: number) => setZoom((z) => Math.min(2, Math.max(0.8, Math.round((z + delta) * 10) / 10)));
+
   const menu = (
     <>
       <nav className="menu">
+        {presenter && <span className="badge">Presenter</span>}
+        <button onClick={() => zoomBy(-0.1)} aria-label="Smaller text">
+          A−
+        </button>
+        <button onClick={() => zoomBy(0.1)} aria-label="Bigger text">
+          A+
+        </button>
         <button onClick={() => setShowSources(true)}>Sources</button>
       </nav>
       {showSources && <Sources onClose={() => setShowSources(false)} />}
@@ -291,7 +309,8 @@ export default function App() {
             <small>
               Question {quizSteps.indexOf(current) + 1} of {quizSteps.length}
             </small>
-          )}
+          )}{" "}
+          {presenter && current.type !== "score" && <button onClick={onSkipToScore}>End quiz now</button>}
         </p>
       )}
 
