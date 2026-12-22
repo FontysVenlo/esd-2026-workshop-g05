@@ -2,9 +2,14 @@ import { useEffect, useRef, useState } from "react";
 
 // hexa types her lines letter by letter.
 // "times" counts how often she said something, so the same line is typed again
-export function useTyping(text: string, times: number, msPerLetter = 30) {
+export function useTyping(text: string, times: number, onLetters?: () => void, msPerLetter = 30) {
   const [count, setCount] = useState(0);
   const timer = useRef<number>(0);
+
+  // every second letter, for the voice blips
+  useEffect(() => {
+    if (count > 0 && count < text.length && count % 2 === 0 && text[count] !== " ") onLetters?.();
+  }, [count]);
 
   useEffect(() => {
     setCount(0);

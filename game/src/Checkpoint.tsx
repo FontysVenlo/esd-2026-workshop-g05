@@ -3,6 +3,7 @@ import { opensLevel } from "./checkpoints";
 import Bonus from "./Bonus";
 import Training from "./Training";
 import Golf from "./Golf";
+import { play } from "./sounds";
 
 // end of a level: everyone looks at the slides, the next level needs the codeword from there
 type Props = { nextLevel: number; hasNext: boolean; onUnlock: () => void };
@@ -28,7 +29,11 @@ export default function Checkpoint({ nextLevel, hasNext, onUnlock }: Props) {
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (opensLevel(nextLevel, codeword)) return onUnlock();
+    if (opensLevel(nextLevel, codeword)) {
+      play("unlock");
+      return onUnlock();
+    }
+    play("locked");
     setWrong(true);
   }
 

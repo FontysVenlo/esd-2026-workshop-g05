@@ -10,6 +10,7 @@ import Arena from "./Arena";
 import { reactTo } from "./reactions";
 import Sources from "./Sources";
 import { applyZoom, presenter, savedZoom } from "./presenter";
+import { blip, isMuted, play, setMuted } from "./sounds";
 
 const LEVEL_KEY = "graphql-workshop:level";
 const STEP_KEY = "graphql-workshop:step";
@@ -59,7 +60,12 @@ export default function App() {
     return saved ? (JSON.parse(saved) as { hexa: number; resty: number }) : { hexa: 100, resty: 100 };
   });
   const [timesSaid, setTimesSaid] = useState(0);
-  const typing = useTyping(hexaSays, timesSaid);
+  const typing = useTyping(hexaSays, timesSaid, () => blip(speaker));
+  const [muted, setMutedState] = useState(isMuted);
+  function toggleSound() {
+    setMuted(!muted);
+    setMutedState(!muted);
+  }
 
   // hexa's line plus the page it comes from (if it explains something)
   function say(text: string, from?: string, who: "hexa" | "resty" = "hexa", face: Mood = "explain") {
@@ -88,6 +94,8 @@ export default function App() {
     }
     if (current.type === "say") {
       say(current.text, current.source, current.who, current.mood);
+      if (current.round) play("round-start");
+      if (current.hexa === "handshake") play("friends");
       if (current.resty) setRestyPose(current.resty);
       if (current.hexa) setHexaPose(current.hexa);
     } else if (current.type === "question") {
@@ -141,19 +149,25 @@ export default function App() {
     if (step < level.steps.length - 1) return setStep(step + 1);
     localStorage.setItem(DONE_KEY, "1");
     setLevelDone(true);
+    play("level-complete");
   }
 
   function onNext() {
     if (!typing.done) return typing.skip(); // first click finishes the line
     // questions and tasks need an answer first
     if (current.type === "task" || ((current.type === "question" || current.type === "quiz") && !answered)) return;
+    play("ui-click");
     advance();
   }
 
   function onChoose(choice: number) {
     if (current.type !== "question") return;
     if (answered) return;
-    if (choice !== current.answer) return say(current.wrong, undefined, "hexa", "sad");
+    if (choice !== current.answer) {
+      play("wrong");
+      return say(current.wrong, undefined, "hexa", "sad");
+    }
+    play("correct");
     setAnswered(true);
     say(current.right, current.source, "hexa", "thumbsup");
     if (current.show) {
@@ -167,6 +181,7 @@ export default function App() {
   function onQuiz(choice: number) {
     if (current.type !== "quiz" || answered) return;
     const right = choice === current.answer;
+    if (!level.showdown) play(right ? "correct" : "wrong");
     if (right) setPoints((p) => p + (tries === 0 ? 2 : 1));
     if (level.showdown) fight(right, current.winner);
     if (right || tries === 1) {
@@ -181,14 +196,17 @@ export default function App() {
   // a right answer hits the one it proves wrong, a wrong one gets blocked
   function fight(right: boolean, winner?: "resty" | "draw") {
     if (!right) {
+      play("block");
       setHexaPose("idle");
       return setRestyPose("block");
     }
-    if (winner === "draw") return;
+    if (winner === "draw") return play("correct");
     if (winner === "resty") {
+      play("correct");
       setRestyPose("proud");
       return setHp((h) => ({ ...h, hexa: Math.max(0, h.hexa - 25) }));
     }
+    play(hp.resty <= 20 ? "ko" : "hit");
     setHexaPose("punch");
     setRestyPose("dizzy");
     setHp((h) => ({ ...h, resty: Math.max(0, h.resty - 20) }));
@@ -198,6 +216,7 @@ export default function App() {
     if (current.type !== "task" || hintsUsed >= current.hints.length) return;
     const hint = current.hints[hintsUsed];
     setHintsUsed(hintsUsed + 1);
+    play("hint");
     say(hint.say, hint.source, "hexa", "think");
     if (hint.code) setQuery(hint.code);
   }
@@ -230,7 +249,11 @@ export default function App() {
   async function onRun() {
     const result = await send(query, variables);
     if (!result || current.type !== "task") return;
-    if (current.check(result, query)) return advance();
+    if (current.check(result, query)) {
+      play("correct");
+      return advance();
+    }
+    play("wrong");
     const reaction = reactTo(result, reacted);
     if (!reaction) return say(current.wrong, undefined, "hexa", result.errors ? "shock" : "sad");
     setReacted([...reacted, reaction.kind]);
@@ -261,6 +284,9 @@ export default function App() {
         </button>
         <button onClick={() => zoomBy(0.1)} aria-label="Bigger text">
           A+
+        </button>
+        <button onClick={toggleSound} aria-label={muted ? "Sound on" : "Sound off"}>
+          {muted ? "🔇" : "🔊"}
         </button>
         <button onClick={() => setShowSources(true)}>Sources</button>
       </nav>
