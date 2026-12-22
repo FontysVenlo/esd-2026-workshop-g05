@@ -49,7 +49,7 @@ export default function Checkpoint({ nextLevel, hasNext, onUnlock }: Props) {
   }
 
   // the break comes after level 3, the basics are done then
-  const isBreak = nextLevel === 3;
+  const isBreak = nextLevel === 4;
 
   return (
     <div className={isBreak ? "checkpoint break" : "checkpoint"}>
