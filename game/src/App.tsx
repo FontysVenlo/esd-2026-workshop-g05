@@ -114,12 +114,16 @@ export default function App() {
 
   const quizSteps = level.steps.filter((s) => s.type === "quiz");
   const maxPoints = quizSteps.length * 2;
+  const hasCards = level.steps.some((s) => s.type === "card");
 
   function scoreLine() {
     const share = points / maxPoints;
-    if (share >= 0.8) return "Great job! You really read the cards.";
-    if (share >= 0.5) return "Good! A few were tricky, the cards have the details.";
-    return "Some of these were hard. Have another look at the cards.";
+    // the final quiz has no cards, everything was on the slides
+    const where = hasCards ? "the cards" : "the slides";
+    if (share === 1) return "Perfect score! Raise your hand when we ask who got them all.";
+    if (share >= 0.8) return `Great job! You really know ${where}.`;
+    if (share >= 0.5) return `Good! A few were tricky, ${where} have the details.`;
+    return `Some of these were hard. Have another look at ${where}.`;
   }
 
   function scoreMood(): Mood {
@@ -265,7 +269,7 @@ export default function App() {
 
       {level.quiz && (
         <p>
-          <button onClick={() => setShowCards(!showCards)}>📖 Cards</button>{" "}
+          {hasCards && <button onClick={() => setShowCards(!showCards)}>📖 Cards</button>}{" "}
           {current.type === "quiz" && (
             <small>
               Question {quizSteps.indexOf(current) + 1} of {quizSteps.length}
@@ -316,10 +320,14 @@ export default function App() {
       )}
 
       {current.type === "score" && (
-        <div className="card">
+        <div className="card score">
+          <img src={`/assets/hexa-${scoreMood()}.png`} alt="Hexa" width={128} height={128} />
           <h2>
             {points} of {maxPoints} points
           </h2>
+          <p>
+            {quizSteps.length} questions, 2 points on the first try, 1 on the second.
+          </p>
         </div>
       )}
 

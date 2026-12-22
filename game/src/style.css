@@ -302,6 +302,10 @@ small {
   margin-top: 8px;
 }
 
+.score {
+  text-align: center;
+}
+
 .cards .card {
   font-size: 16px;
 }

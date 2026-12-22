@@ -36,8 +36,8 @@ export default function Checkpoint({ nextLevel, hasNext, onUnlock }: Props) {
     return (
       <div className="checkpoint">
         <img src="/assets/hexa-cheer.png" alt="Hexa cheering" width={192} height={192} />
-        <h1>Well done!</h1>
-        <p>That was the last level for now.</p>
+        <h1>That's a wrap!</h1>
+        <p>You played all seven levels. Thanks for joining the GraphQL Workshop!</p>
         {extras}
       </div>
     );
