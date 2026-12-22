@@ -8,6 +8,7 @@ import Checkpoint from "./Checkpoint";
 import Measure from "./Measure";
 import Arena from "./Arena";
 import { reactTo } from "./reactions";
+import Sources from "./Sources";
 
 const LEVEL_KEY = "graphql-workshop:level";
 const STEP_KEY = "graphql-workshop:step";
@@ -46,6 +47,7 @@ export default function App() {
   const [points, setPoints] = useState(() => Number(localStorage.getItem(POINTS_KEY)) || 0);
   const [tries, setTries] = useState(0);
   const [showCards, setShowCards] = useState(false);
+  const [showSources, setShowSources] = useState(false);
   // showdown in level 4
   const [hexaPose, setHexaPose] = useState<HexaPose>("idle");
   const [restyPose, setRestyPose] = useState<RestyPose>("idle");
@@ -239,12 +241,27 @@ export default function App() {
     setStep(0);
   }
 
+  const menu = (
+    <>
+      <nav className="menu">
+        <button onClick={() => setShowSources(true)}>Sources</button>
+      </nav>
+      {showSources && <Sources onClose={() => setShowSources(false)} />}
+    </>
+  );
+
   if (levelDone) {
-    return <Checkpoint nextLevel={levelNo + 2} hasNext={levelNo < levels.length - 1} onUnlock={onUnlock} />;
+    return (
+      <>
+        {menu}
+        <Checkpoint nextLevel={levelNo + 2} hasNext={levelNo < levels.length - 1} onUnlock={onUnlock} />
+      </>
+    );
   }
 
   return (
     <>
+      {menu}
       <h1>{level.title}</h1>
 
       {current.type === "question" && (
