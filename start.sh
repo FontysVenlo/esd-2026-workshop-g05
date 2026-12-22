@@ -53,6 +53,21 @@ if ! docker compose up -d --build; then
   exit 1
 fi
 
+# nginx needs a moment after "up", otherwise the browser shows an error page
+printf "Waiting for the game"
+tries=0
+until curl -s -o /dev/null "$GAME_URL"; do
+  tries=$((tries + 1))
+  if [ "$tries" -gt 60 ]; then
+    echo
+    echo "The game doesn't answer. Check the logs with: docker compose logs game"
+    exit 1
+  fi
+  printf "."
+  sleep 1
+done
+echo
+
 case "$(uname)" in
   Darwin) open "$GAME_URL" ;;
   *) xdg-open "$GAME_URL" >/dev/null 2>&1 || true ;;

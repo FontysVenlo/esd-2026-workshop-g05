@@ -49,6 +49,24 @@ if ($LASTEXITCODE -ne 0) {
   exit 1
 }
 
+# nginx needs a moment after "up", otherwise the browser shows an error page
+Write-Host -NoNewline "Waiting for the game"
+$up = $false
+for ($i = 0; $i -lt 60 -and -not $up; $i++) {
+  try {
+    Invoke-WebRequest -Uri $GameUrl -UseBasicParsing -TimeoutSec 2 | Out-Null
+    $up = $true
+  } catch {
+    Write-Host -NoNewline "."
+    Start-Sleep -Seconds 1
+  }
+}
+Write-Host ""
+if (-not $up) {
+  Write-Host "The game doesn't answer. Check the logs with: docker compose logs game"
+  exit 1
+}
+
 Start-Process $GameUrl
 
 Write-Host ""
