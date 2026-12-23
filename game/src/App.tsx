@@ -351,7 +351,10 @@ export default function App() {
               Question {quizSteps.indexOf(current) + 1} of {quizSteps.length}
             </small>
           )}{" "}
-          {presenter && current.type !== "score" && <button onClick={onSkipToScore}>End quiz now</button>}
+          {/* only the final quiz, skipping in level 4 would skip the showdown */}
+          {presenter && !level.showdown && current.type !== "score" && (
+            <button onClick={onSkipToScore}>End quiz now</button>
+          )}
         </p>
       )}
 
