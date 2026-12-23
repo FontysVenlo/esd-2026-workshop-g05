@@ -381,7 +381,7 @@ export default function App() {
           )}
 
           {current.type === "question" && (
-            <div className="question">
+            <div className={current.code ? "question with-code" : "question"}>
               <h2>{current.ask}</h2>
               {current.code && <pre className="schema">{current.code}</pre>}
               {current.choices.map((choice, i) => (
