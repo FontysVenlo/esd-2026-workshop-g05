@@ -18,13 +18,17 @@ export type Sound =
 
 const VOLUME = 0.4;
 
-// off at the projector, on for everyone else
-let muted = presenter;
+const MUTED_KEY = "graphql-workshop:muted";
+
+// off at the projector, on for everyone else, until someone clicks the button
+const saved = localStorage.getItem(MUTED_KEY);
+let muted = saved === null ? presenter : saved === "1";
 
 export const isMuted = () => muted;
 
 export function setMuted(value: boolean) {
   muted = value;
+  localStorage.setItem(MUTED_KEY, value ? "1" : "0");
 }
 
 export function play(sound: Sound) {
