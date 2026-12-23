@@ -39,11 +39,13 @@ export default function Checkpoint({ nextLevel, hasNext, onUnlock }: Props) {
 
   if (!hasNext) {
     return (
-      <div className="checkpoint">
-        <img src="/assets/hexa-cheer.png" alt="Hexa cheering" width={192} height={192} />
-        <h1>That's a wrap!</h1>
-        <p>You played all seven levels. Thanks for joining the GraphQL Workshop!</p>
-        {extras}
+      <div className="scene">
+        <img className="character" src="/assets/hexa-cheer.png" alt="Hexa cheering" />
+        <section className="window tall checkpoint">
+          <h1>That's a wrap!</h1>
+          <p>You played all seven levels. Thanks for joining the GraphQL Workshop!</p>
+          {extras}
+        </section>
       </div>
     );
   }
@@ -52,36 +54,39 @@ export default function Checkpoint({ nextLevel, hasNext, onUnlock }: Props) {
   const isBreak = nextLevel === 4;
 
   return (
-    <div className={isBreak ? "checkpoint break" : "checkpoint"}>
+    <div className={isBreak ? "scene break-scene" : "scene"}>
       {isBreak ? (
-        <>
-          <img src="/assets/hexa-lift.png" alt="Hexa lifting a dumbbell" width={192} height={192} />
-          <h1>Break time!</h1>
-          <p className="big">Back in 10. Your progress is saved.</p>
-        </>
+        <img className="character" src="/assets/hexa-lift.png" alt="Hexa lifting a dumbbell" />
       ) : (
-        <>
-          <img src="/assets/hexa-point.png" alt="Hexa pointing to the front" width={192} height={192} />
-          <h1>Eyes up front!</h1>
-        </>
+        <img className="character" src="/assets/hexa-point.png" alt="Hexa pointing to the front" />
       )}
-      <p>Level {nextLevel} opens with the codeword from our slides.</p>
-      <form onSubmit={onSubmit}>
-        <input
-          aria-label="Codeword"
-          value={codeword}
-          onChange={(e) => {
-            setCodeword(e.target.value);
-            setWrong(false);
-          }}
-          autoComplete="off"
-          spellCheck={false}
-        />{" "}
-        <button>Unlock</button>
-      </form>
-      {wrong && <p className="wrong">That's not it. Check the slide again.</p>}
-      <p>Done early? Try this while you wait:</p>
-      {extras}
+      <section className="window tall checkpoint">
+        {isBreak ? (
+          <>
+            <h1>Break time!</h1>
+            <p className="big">Back in 10. Your progress is saved.</p>
+          </>
+        ) : (
+          <h1>Eyes up front!</h1>
+        )}
+        <p>Level {nextLevel} opens with the codeword from our slides.</p>
+        <form onSubmit={onSubmit}>
+          <input
+            aria-label="Codeword"
+            value={codeword}
+            onChange={(e) => {
+              setCodeword(e.target.value);
+              setWrong(false);
+            }}
+            autoComplete="off"
+            spellCheck={false}
+          />{" "}
+          <button>Unlock</button>
+        </form>
+        {wrong && <p className="wrong">That's not it. Check the slide again.</p>}
+        <p>Done early? Try this while you wait:</p>
+        {extras}
+      </section>
     </div>
   );
 }

@@ -88,6 +88,7 @@ export default function App() {
     setAnswered(false);
     setHintsUsed(0);
     setReacted([]);
+    setOutput("");
     setTries(0);
     if (step === 0) {
       setPoints(0);
@@ -318,167 +319,179 @@ export default function App() {
     );
   }
 
+  // the scene: background, one character, the box at the bottom when someone talks.
+  // everything you answer or type goes into a window on top of the scene
+  const hasWindow =
+    showCards ||
+    current.type === "question" ||
+    current.type === "quiz" ||
+    current.type === "card" ||
+    current.type === "score" ||
+    current.type === "lookups" ||
+    current.type === "task";
+
   return (
-    <>
+    <div className={level.showdown ? "scene arena-scene" : "scene"}>
       {menu}
-      <h1>{level.title}</h1>
+      <h1 className="level-title">{level.title}</h1>
 
-      {current.type === "question" && (
-        <div className="question">
-          <p>
-            <b>{current.ask}</b>
-          </p>
-          {current.code && <pre className="schema">{current.code}</pre>}
-          {current.choices.map((choice, i) => (
-            <button key={i} onClick={() => onChoose(i)}>
-              {choice}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {current.type === "lookups" && <Lookups query={current.query} />}
-
-      {level.showdown && (
+      {level.showdown ? (
         <Arena round={roundName} hexa={hexaPose} resty={restyPose} hexaHp={hp.hexa} restyHp={hp.resty} />
-      )}
-
-      {level.quiz && (
-        <p>
-          {hasCards && <button onClick={() => setShowCards(!showCards)}>📖 Cards</button>}{" "}
-          {current.type === "quiz" && (
-            <small>
-              Question {quizSteps.indexOf(current) + 1} of {quizSteps.length}
-            </small>
-          )}{" "}
-          {/* only the final quiz, skipping in level 4 would skip the showdown */}
-          {presenter && !level.showdown && current.type !== "score" && (
-            <button onClick={onSkipToScore}>End quiz now</button>
-          )}
-        </p>
-      )}
-
-      {showCards && (
-        <div className="cards">
-          {level.steps.map((s, i) =>
-            s.type === "card" ? (
-              <div key={i} className="card">
-                <b>{s.title}</b>
-                <p>{s.text}</p>
-              </div>
-            ) : null,
-          )}
-        </div>
-      )}
-
-      {current.type === "card" && (
-        <div className="card">
-          <h2>{current.title}</h2>
-          <p>{current.text}</p>
-          {current.measure && <Measure />}
-          <p className="source">
-            Source:{" "}
-            <a href={current.source} target="_blank" rel="noreferrer">
-              {current.source.replace("https://", "")}
-            </a>
-          </p>
-        </div>
-      )}
-
-      {current.type === "quiz" && (
-        <div className="question">
-          <p>
-            <b>{current.ask}</b>
-          </p>
-          {current.code && <pre className="schema">{current.code}</pre>}
-          {current.choices.map((choice, i) => (
-            <button key={i} onClick={() => onQuiz(i)} disabled={answered}>
-              {choice}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {current.type === "score" && (
-        <div className="card score">
-          <img src={`/assets/hexa-${scoreMood()}.png`} alt="Hexa" width={128} height={128} />
-          <h2>
-            {points} of {maxPoints} points
-          </h2>
-          <p>
-            {quizSteps.length} questions, 2 points on the first try, 1 on the second.
-          </p>
-        </div>
-      )}
-
-      {!level.quiz && (
-        <>
-          <p>Write a query:</p>
-          <QueryEditor
-            value={query}
-            onChange={setQuery}
-            onRun={onRun}
-            badLines={problems?.flatMap((p) => (p.line ? [p.line] : [])) ?? []}
-          />
-          <ul className="problems">
-            {problems?.length === 0 && <li className="ok">Looks good</li>}
-            {problems?.map((p, i) => (
-              <li key={i}>
-                {p.kind === "syntax" ? "Syntax" : "Schema"}
-                {p.line ? `, line ${p.line}` : ""}: {p.message}
-              </li>
-            ))}
-          </ul>
-          {level.variables && (
-            <>
-              <p>Variables (JSON):</p>
-              <textarea
-                className="variables"
-                aria-label="Variables"
-                rows={4}
-                cols={40}
-                spellCheck={false}
-                value={variables}
-                onChange={(e) => setVariables(e.target.value)}
-              />
-            </>
-          )}
-          <p>
-            <button onClick={onRun}>Run</button> <small>(Ctrl + Enter)</small>
-          </p>
-
-          <h2>Result</h2>
-          <pre>{output}</pre>
-        </>
-      )}
-
-      <div id="box">
-        {/* key: a new pose pops in instead of just switching */}
+      ) : (
+        // key: a new pose pops in instead of just switching
         <img
           key={speaker === "resty" ? "resty-" + restyPose : mood}
-          id="hexa"
+          className={speaker === "resty" ? "character resty" : "character"}
           src={speaker === "resty" ? `/assets/resty-${restyPose}.png` : `/assets/hexa-${mood}.png`}
           alt={speaker === "resty" ? "Resty" : "Hexa, " + mood}
-          width={128}
-          height={128}
         />
-        <span className="nameplate">{speaker.toUpperCase()}</span>
-        <p>{typing.shown}</p>
-        {source && typing.done && (
-          <p className="source">
-            Source:{" "}
-            <a href={source} target="_blank" rel="noreferrer">
-              {source.replace("https://", "")}
-            </a>
-          </p>
-        )}
-        <button onClick={onNext}>Next</button>{" "}
-        {current.type === "task" && (
-          <button onClick={onHint} disabled={hintsUsed >= current.hints.length}>
-            Ask Hexa ({hintsUsed}/{current.hints.length})
-          </button>
-        )}
-      </div>
-    </>
+      )}
+
+      {hasWindow && (
+        <section className={hexaSays ? "window" : "window tall"}>
+          {level.quiz && (
+            <p className="quiz-bar">
+              {hasCards && <button onClick={() => setShowCards(!showCards)}>📖 Cards</button>}{" "}
+              {current.type === "quiz" && (
+                <small>
+                  Question {quizSteps.indexOf(current) + 1} of {quizSteps.length}
+                </small>
+              )}{" "}
+              {/* only the final quiz, skipping in level 4 would skip the showdown */}
+              {presenter && !level.showdown && current.type !== "score" && (
+                <button onClick={onSkipToScore}>End quiz now</button>
+              )}
+            </p>
+          )}
+
+          {showCards && (
+            <div className="cards">
+              {level.steps.map((s, i) =>
+                s.type === "card" ? (
+                  <div key={i} className="card">
+                    <b>{s.title}</b>
+                    <p>{s.text}</p>
+                  </div>
+                ) : null,
+              )}
+            </div>
+          )}
+
+          {current.type === "question" && (
+            <div className="question">
+              <h2>{current.ask}</h2>
+              {current.code && <pre className="schema">{current.code}</pre>}
+              {current.choices.map((choice, i) => (
+                <button key={i} onClick={() => onChoose(i)}>
+                  {choice}
+                </button>
+              ))}
+              {answered && current.show && <pre>{output}</pre>}
+            </div>
+          )}
+
+          {current.type === "lookups" && <Lookups query={current.query} />}
+
+          {current.type === "card" && (
+            <div className="card">
+              <h2>{current.title}</h2>
+              <p>{current.text}</p>
+              {current.measure && <Measure />}
+              <p className="source">
+                Source:{" "}
+                <a href={current.source} target="_blank" rel="noreferrer">
+                  {current.source.replace("https://", "")}
+                </a>
+              </p>
+            </div>
+          )}
+
+          {current.type === "quiz" && (
+            <div className="question">
+              <h2>{current.ask}</h2>
+              {current.code && <pre className="schema">{current.code}</pre>}
+              {current.choices.map((choice, i) => (
+                <button key={i} onClick={() => onQuiz(i)} disabled={answered}>
+                  {choice}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {current.type === "score" && (
+            <div className="score">
+              <h2>
+                {points} of {maxPoints} points
+              </h2>
+              <p>
+                {quizSteps.length} questions, 2 points on the first try, 1 on the second.
+              </p>
+            </div>
+          )}
+
+          {current.type === "task" && (
+            <>
+              <h2>Write a query</h2>
+              <QueryEditor
+                value={query}
+                onChange={setQuery}
+                onRun={onRun}
+                badLines={problems?.flatMap((p) => (p.line ? [p.line] : [])) ?? []}
+              />
+              <ul className="problems">
+                {problems?.length === 0 && <li className="ok">Looks good</li>}
+                {problems?.map((p, i) => (
+                  <li key={i}>
+                    {p.kind === "syntax" ? "Syntax" : "Schema"}
+                    {p.line ? `, line ${p.line}` : ""}: {p.message}
+                  </li>
+                ))}
+              </ul>
+              {level.variables && (
+                <>
+                  <p>Variables (JSON):</p>
+                  <textarea
+                    className="variables"
+                    aria-label="Variables"
+                    rows={4}
+                    cols={40}
+                    spellCheck={false}
+                    value={variables}
+                    onChange={(e) => setVariables(e.target.value)}
+                  />
+                </>
+              )}
+              <p>
+                <button onClick={onRun}>Run</button> <small>(Ctrl + Enter)</small>
+              </p>
+              {output && <pre>{output}</pre>}
+            </>
+          )}
+        </section>
+      )}
+
+      {hexaSays && (
+        <div id="box">
+          <span className="nameplate">{speaker.toUpperCase()}</span>
+          <p>{typing.shown}</p>
+          {source && typing.done && (
+            <p className="source">
+              Source:{" "}
+              <a href={source} target="_blank" rel="noreferrer">
+                {source.replace("https://", "")}
+              </a>
+            </p>
+          )}
+          <div className="box-buttons">
+            {current.type === "task" && (
+              <button onClick={onHint} disabled={hintsUsed >= current.hints.length}>
+                Ask Hexa ({hintsUsed}/{current.hints.length})
+              </button>
+            )}
+            <button onClick={onNext}>Next ▶</button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

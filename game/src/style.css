@@ -34,11 +34,7 @@
 body {
   margin: 0;
   padding: 24px 32px 220px; /* room for the box */
-  /* the office, darkened so the editor stays readable */
-  background:
-    linear-gradient(#120c1ee6, #120c1ee6),
-    url("/assets/bg-office.png") center / cover fixed;
-  background-color: var(--night);
+  background: var(--night);
   color: var(--text);
   font: 18px/1.45 "Pixelify Sans", sans-serif;
   /* pixel art stays sharp when it's scaled up */
@@ -113,27 +109,103 @@ small {
 }
 
 /* hexa's dialog box: 9-slice frame from dialog-frame.png (16px corners, shown 2x) */
+/* the scene: background, one character, the text box at the bottom */
+.scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: url("/assets/bg-office.png") center bottom / cover;
+}
+
+.arena-scene {
+  background-image: url("/assets/bg-arena.png");
+}
+
+.level-title {
+  position: absolute;
+  top: 16px;
+  left: 24px;
+  margin: 0;
+  padding: 6px 12px;
+  background: var(--pink);
+  border: 3px solid var(--pink-dark);
+  font-size: 14px;
+  text-shadow: 2px 2px 0 var(--pink-dark);
+}
+
+/* 64px art, always a whole multiple so the pixels stay square */
+.character {
+  position: absolute;
+  left: 6%;
+  bottom: 150px;
+  width: 384px;
+  height: 384px;
+  animation: pop 0.25s steps(3), bob 2.4s steps(2) 0.25s infinite;
+}
+
+@media (max-height: 800px) {
+  .character {
+    width: 256px;
+    height: 256px;
+  }
+}
+
+/* hexa's dialog box: 9-slice frame from dialog-frame.png (16px corners, shown 2x) */
 #box {
   position: fixed;
   left: 24px;
   right: 24px;
   bottom: 16px;
-  min-height: 136px;
-  padding: 4px 8px 4px 152px;
+  z-index: 2;
+  min-height: 96px;
+  padding: 4px 8px;
   border: 32px solid transparent;
   border-image: url("/assets/dialog-frame.png") 16 fill / 32px stretch;
 }
 
 #box p {
   margin: 0 0 8px;
+  max-width: calc(100% - 260px);
   font-size: 22px;
 }
 
-#hexa {
+.box-buttons {
   position: absolute;
-  left: -8px;
-  bottom: -12px;
-  animation: pop 0.25s steps(3), bob 2.4s steps(2) 0.25s infinite;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 10px;
+}
+
+/* questions, the editor, cards: a window on top of the scene */
+.window {
+  position: absolute;
+  top: 72px;
+  right: 32px;
+  z-index: 1;
+  width: min(720px, 58vw);
+  max-height: calc(100vh - 72px - 240px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 4px 12px;
+  border: 32px solid transparent;
+  border-image: url("/assets/dialog-frame.png") 16 fill / 32px stretch;
+}
+
+.window.tall {
+  max-height: calc(100vh - 110px);
+}
+
+.window h2 {
+  margin-top: 4px;
+}
+
+.window .query-editor,
+.window pre,
+.window .card {
+  width: auto;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 /* the poses are pixel art, so they move in steps, not smoothly */
@@ -149,13 +221,8 @@ small {
   }
 }
 
-.checkpoint > img {
-  animation: bob 1.6s steps(2) infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  #hexa,
-  .checkpoint > img {
+  .character {
     animation: none;
   }
 }
@@ -283,12 +350,11 @@ small {
 }
 
 .checkpoint {
-  margin-top: 60px;
   text-align: center;
 }
 
-.checkpoint img {
-  image-rendering: pixelated;
+.checkpoint h1 {
+  margin-top: 8px;
 }
 
 .checkpoint input {
@@ -305,10 +371,8 @@ small {
 }
 
 /* the break after level 3: the gym instead of the office */
-.checkpoint.break {
-  margin: -24px -32px 0;
-  padding: 40px 32px;
-  background: linear-gradient(#120c1e99, #120c1ecc), url("/assets/bg-break.png") center / cover;
+.break-scene {
+  background-image: url("/assets/bg-break.png");
 }
 
 .checkpoint .big {
@@ -347,42 +411,63 @@ small {
 }
 
 /* showdown */
-/* the ring in the server room, 320x180 shown 2x */
+/* level 4: both of them in the ring, hexa left, resty right */
 .arena {
-  display: flex;
-  justify-content: space-around;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  width: 640px;
-  height: 360px;
-  box-sizing: border-box;
-  padding: 12px 12px 40px;
-  background: url("/assets/bg-arena.png") 0 0 / 640px 360px;
-  border: 2px solid var(--line);
+  position: absolute;
+  inset: 0;
   color: white;
   text-shadow: 2px 2px 0 black;
 }
 
 .arena .round {
-  align-self: flex-start;
-  width: 100%;
-  margin: 0 0 8px;
-  text-align: center;
-  font: 12px "Press Start 2P", monospace;
+  position: absolute;
+  top: 72px;
+  left: 24px;
+  margin: 0;
+  font: 14px "Press Start 2P", monospace;
 }
 
 .fighter {
+  position: absolute;
+  bottom: 150px;
   text-align: center;
+}
+
+.fighter:first-of-type {
+  left: 2%;
+}
+
+.fighter:last-of-type {
+  left: calc(2% + 290px);
 }
 
 .fighter img {
   display: block;
+  width: 256px;
+  height: 256px;
   margin: 8px auto 0;
-  image-rendering: pixelated;
+}
+
+/* the quiz window is narrower in the ring, so both fighters stay visible */
+.arena-scene .window {
+  width: min(560px, 46vw);
+}
+
+@media (max-height: 800px) {
+  .fighter img {
+    width: 192px;
+    height: 192px;
+  }
+
+  .fighter:last-of-type {
+    left: calc(2% + 220px);
+  }
 }
 
 .hp {
-  width: 120px;
+  width: 180px;
+  margin: 0 auto;
+  border: 2px solid black;
   height: 8px;
   background: #600;
 }
