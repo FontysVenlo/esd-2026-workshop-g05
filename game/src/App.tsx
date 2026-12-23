@@ -79,6 +79,8 @@ export default function App() {
     setTimesSaid((n) => n + 1);
   }
   const current = level.steps[step];
+  // right after a task, the response stays on screen for one more step
+  const afterTask = current.type !== "task" && level.steps[step - 1]?.type === "task";
   const problems = useProblems(query);
 
   // progress survives a reload
@@ -88,7 +90,7 @@ export default function App() {
     setAnswered(false);
     setHintsUsed(0);
     setReacted([]);
-    setOutput("");
+    if (!afterTask) setOutput("");
     setTries(0);
     if (step === 0) {
       setPoints(0);
@@ -323,6 +325,7 @@ export default function App() {
   // everything you answer or type goes into a window on top of the scene
   const hasWindow =
     showCards ||
+    (afterTask && output) ||
     current.type === "question" ||
     current.type === "quiz" ||
     current.type === "card" ||
@@ -465,6 +468,13 @@ export default function App() {
                 <button onClick={onRun}>Run</button> <small>(Ctrl + Enter)</small>
               </p>
               {output && <pre>{output}</pre>}
+            </>
+          )}
+
+          {afterTask && output && (
+            <>
+              <h2>Result</h2>
+              <pre>{output}</pre>
             </>
           )}
         </section>
