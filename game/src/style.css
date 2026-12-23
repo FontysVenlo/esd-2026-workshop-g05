@@ -143,6 +143,11 @@ small {
   animation: pop 0.25s steps(3), bob 2.4s steps(2) 0.25s infinite;
 }
 
+/* no text box (checkpoint, break): stand on the floor, not in the air */
+.scene:not(:has(#box)) .character {
+  bottom: 24px;
+}
+
 @media (max-height: 800px) {
   .character {
     width: 256px;
