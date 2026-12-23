@@ -11,7 +11,9 @@ export function savedZoom() {
   return presenter ? 1.4 : 1;
 }
 
-export function applyZoom(zoom: number) {
-  localStorage.setItem(ZOOM_KEY, String(zoom));
+// only save what someone picked with A− / A+, otherwise the presenter default
+// would never win after the game was opened once without ?presenter
+export function applyZoom(zoom: number, save = false) {
+  if (save) localStorage.setItem(ZOOM_KEY, String(zoom));
   document.documentElement.style.zoom = String(zoom);
 }

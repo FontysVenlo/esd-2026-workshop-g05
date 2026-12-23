@@ -279,7 +279,11 @@ export default function App() {
     if (score > step) setStep(score);
   }
 
-  const zoomBy = (delta: number) => setZoom((z) => Math.min(2, Math.max(0.8, Math.round((z + delta) * 10) / 10)));
+  function zoomBy(delta: number) {
+    const next = Math.min(2, Math.max(0.8, Math.round((zoom + delta) * 10) / 10));
+    applyZoom(next, true);
+    setZoom(next);
+  }
 
   const menu = (
     <>
