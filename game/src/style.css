@@ -143,6 +143,25 @@ small {
   animation: pop 0.25s steps(3), bob 2.4s steps(2) 0.25s infinite;
 }
 
+/* the art is scenery: clicking around shouldn't select it or drag it around.
+   text in the windows and the box can still be copied */
+.scene {
+  user-select: none;
+}
+
+.scene img {
+  -webkit-user-drag: none;
+}
+
+.window,
+#box p {
+  user-select: text;
+}
+
+.character {
+  pointer-events: none;
+}
+
 /* no text box (checkpoint, break): stand on the floor, not in the air */
 .scene:not(:has(#box)) .character {
   bottom: 24px;
