@@ -158,10 +158,13 @@ export default function App() {
     play("level-complete");
   }
 
+  // questions and tasks need an answer first, Next does nothing until then
+  const needsAnswer =
+    current.type === "task" || ((current.type === "question" || current.type === "quiz") && !answered);
+
   function onNext() {
     if (!typing.done) return typing.skip(); // first click finishes the line
-    // questions and tasks need an answer first
-    if (current.type === "task" || ((current.type === "question" || current.type === "quiz") && !answered)) return;
+    if (needsAnswer) return;
     play("ui-click");
     advance();
   }
@@ -389,7 +392,7 @@ export default function App() {
               <h2>{current.ask}</h2>
               {current.code && <pre className="schema">{current.code}</pre>}
               {current.choices.map((choice, i) => (
-                <button key={i} onClick={() => onChoose(i)}>
+                <button key={i} onClick={() => onChoose(i)} disabled={answered}>
                   {choice}
                 </button>
               ))}
@@ -502,7 +505,8 @@ export default function App() {
                 Ask Hexa ({hintsUsed}/{current.hints.length})
               </button>
             )}
-            <button onClick={onNext}>Next ▶</button>
+            {/* while the line is still typing, Next finishes it */}
+            {(!typing.done || !needsAnswer) && <button onClick={onNext}>Next ▶</button>}
           </div>
         </div>
       )}
